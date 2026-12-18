@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.A.R.V.I.S. — Isolated Virtual Laptop &amp; Bot Command Center</title>
+  <meta name="description" content="Holographic J.A.R.V.I.S. command center uniting an isolated virtual laptop, Antigravity projects, connected programs, and live Telegram bot telemetry." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23060a10' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #060a10;
+      --bg-elevated: #0b121c;
+      --bg-surface: rgba(12, 20, 31, 0.88);
+      --bg-input: #070d15;
+      --line: rgba(148, 179, 206, 0.14);
+      --line-strong: rgba(148, 179, 206, 0.28);
+      --text: #e6f0f8;
+      --text-soft: #8fa6bc;
+      --text-dim: #5d738a;
+      --cyan: #38bdf8;
+      --cyan-deep: #0284c7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 179, 206, 0.28) #060a10;
+    }
+
+    *::-webkit-scrollbar { width: 7px; height: 7px; }
+    *::-webkit-scrollbar-track { background: #060a10; }
+    *::-webkit-scrollbar-thumb {
+      background: rgba(148, 179, 206, 0.28);
+      border-radius: 999px;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(900px 520px at 22% 14%, rgba(14, 165, 233, 0.10), transparent 65%),
+        radial-gradient(760px 480px at 82% 84%, rgba(16, 185, 129, 0.08), transparent 62%),
+        var(--bg-base);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 100vh;
+    }
+
+    /* Top Command Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      padding: 11px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, rgba(6, 10, 16, 0.9) 70%);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .brand-mark::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+      letter-spacing: 0.01em;
+    }
+
+    .telemetry-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .metric strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .status-dot.live {
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
+    }
+
+    .status-dot.err {
+      background: var(--red);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: rgba(15, 25, 39, 0.9);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      background: rgba(24, 39, 59, 0.95);
+      border-color: rgba(148, 179, 206, 0.45);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.primary {
+      background: var(--cyan-deep);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #f8fcff;
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      background: #0369a1;
+    }
+
+    .btn.sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(360px, 1fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 580px;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Left Holographic Stage */
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--line);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .stage-legend {
+      display: flex;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-soft);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      min-height: 385px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(14, 165, 233, 0.11) 0%, rgba(6, 10, 16, 0.25) 56%, rgba(4, 7, 12, 0.65) 100%);
+    }
+
+    #jarvisCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    .inspector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(7, 13, 21, 0.85);
+      font-size: 0.82rem;
+    }
+
+    .inspector-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .inspector-name {
+      font-family: var(--font-display);
+      font-weight: 600;
+      color: var(--cyan);
+    }
+
+    .inspector-detail {
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 440px;
+    }
+
+    .inspector-meta {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      display: flex;
+      gap: 14px;
+    }
+
+    /* Command Bar */
+    .command-dock {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(6, 10, 16, 0.92);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .command-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 10px 13px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--cyan);
+    }
+
+    .input.mono {
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+    }
+
+    .command-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .reply-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(14, 165, 233, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .reply-banner.visible { display: block; }
+
+    /* Right Operations Panel */
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 13, 21, 0.75);
+    }
+
+    .tab-btn {
+      flex: 1;
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-soft);
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 13px 10px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.04);
+    }
+
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.07);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      padding: 15px 16px;
+      gap: 13px;
+      overflow-y: auto;
+      max-height: 680px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    /* Virtual Laptop Screen Viewport */
+    .viewport-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-soft);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--text);
+    }
+
+    .screen-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #04070c;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .screen-frame img,
+    .screen-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: contain;
+      display: block;
+    }
+
+    .screen-empty {
+      padding: 18px;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      max-width: 340px;
+    }
+
+    .screen-empty code {
+      font-family: var(--font-mono);
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .quick-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .shell-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shell-output {
+      background: #04080e;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: #c7d9ea;
+      min-height: 112px;
+      max-height: 170px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.48;
+    }
+
+    /* Program Hub */
+    .program-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .program-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: rgba(7, 13, 21, 0.82);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .program-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .program-name {
+      font-weight: 600;
+      font-size: 0.87rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .type-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .type-tag.agy { color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
+    .type-tag.web { color: var(--amber); background: rgba(245, 158, 11, 0.12); }
+
+    .program-target {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+
+    .add-program-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .add-program-form .full {
+      grid-column: 1 / -1;
+    }
+
+    select.input {
+      cursor: pointer;
+    }
+
+    /* Mission Feed */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feed-row {
+      padding: 9px 11px;
+      background: rgba(7, 13, 21, 0.8);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .feed-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+
+    .feed-bot {
+      color: var(--cyan);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 11, 0.76);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.06rem;
+    }
+
+    .code-block {
+      margin: 0;
+      background: #05090f;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      color: #d6e7f7;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <h1>J.A.R.V.I.S.</h1>
+          <div class="brand-sub">Isolated Virtual Laptop · Antigravity Hub · Live Telegram Sync</div>
+        </div>
+      </div>
+
+      <div class="telemetry-strip" aria-label="System telemetry">
+        <div class="metric">
+          <span id="dotSse" class="status-dot"></span>
+          <span>Stream</span>
+          <strong id="valSse">Connecting</strong>
+        </div>
+        <div class="metric">
+          <span id="dotSandbox" class="status-dot"></span>
+          <span>Sandbox</span>
+          <strong id="valSandbox">--</strong>
+        </div>
+        <div class="metric">
+          <span id="dotTelegram" class="status-dot"></span>
+          <span>Telegram</span>
+          <strong id="valTelegram">--</strong>
+        </div>
+        <div class="metric">
+          <span>Programs</span>
+          <strong id="valPrograms">0</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnSimulate" class="btn primary" type="button">Simulate Bot Flow</button>
+        <button id="btnMcpModal" class="btn" type="button">Antigravity MCP</button>
+        <a class="btn" href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=orhanislam/desktop-controller" target="_blank" rel="noopener noreferrer">Launch Virtual Laptop</a>
+        <a class="btn" href="https://github.com/orhanislam/desktop-controller" target="_blank" rel="noopener noreferrer">Private Backend Repo</a>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <!-- Left: Holographic Multi-Bot Visualization + Command Bar -->
+      <section class="panel" aria-label="Live bot visualization">
+        <div class="stage-header">
+          <h2 class="stage-title">Neural Bot Constellation</h2>
+          <div class="stage-legend">
+            <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>Idle / Data</span>
+            <span class="legend-item"><span class="swatch" style="background:#10b981;"></span>Active Agent</span>
+            <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span>Browser / Tool</span>
+            <span class="legend-item"><span class="swatch" style="background:#ef4444;"></span>Alert</span>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="jarvisCanvas" aria-label="Animated holographic map of Jarvis bots"></canvas>
+        </div>
+
+        <div class="inspector-bar">
+          <div class="inspector-main">
+            <span id="inspName" class="inspector-name">J.A.R.V.I.S. Core</span>
+            <span id="inspDetail" class="inspector-detail">Click any bot node to inspect live state or trigger a simulation.</span>
+          </div>
+          <div class="inspector-meta">
+            <span>STATUS: <strong id="inspStatus">IDLE</strong></span>
+            <span>RUNS: <strong id="inspRuns">0</strong></span>
+            <span>LATENCY: <strong id="inspLatency">--</strong></span>
+          </div>
+        </div>
+
+        <div class="command-dock">
+          <form id="commandForm" class="command-row">
+            <input
+              id="commandInput"
+              class="input"
+              type="text"
+              placeholder="Command J.A.R.V.I.S. (e.g. open github.com in virtual laptop, check Antigravity projects, or run shell)..."
+              autocomplete="off"
+            />
+            <button id="btnDispatch" class="btn primary" type="submit">Dispatch</button>
+          </form>
+          <div class="command-options">
+            <label class="checkbox-label">
+              <input id="chkMirrorTelegram" type="checkbox" />
+              Mirror response to paired Telegram chat
+            </label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn sm" type="button" data-sim="full">Demo: Full Telegram Loop</button>
+              <button class="btn sm" type="button" data-sim="browser">Demo: Virtual Browser</button>
+            </div>
+          </div>
+          <div id="replyBanner" class="reply-banner" role="status"></div>
+        </div>
+      </section>
+
+      <!-- Right: Virtual Laptop / Program Hub / Live Feed -->
+      <aside class="panel" aria-label="Operations panel">
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-tab="laptop">Virtual Laptop</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="programs">Programs &amp; AGY</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="feed">Live Activity</button>
+        </div>
+
+        <!-- Tab 1: Isolated Virtual Laptop -->
+        <div id="tab-laptop" class="tab-pane active" role="tabpanel">
+          <div class="viewport-header">
+            <p class="section-label">Isolated Display Stream</p>
+            <div class="mode-switch">
+              <button id="btnModeShot" class="mode-btn active" type="button">Live Frame</button>
+              <button id="btnModeVnc" class="mode-btn" type="button">noVNC Desktop</button>
+            </div>
+          </div>
+
+          <div class="screen-frame" id="screenFrame">
+            <img id="sandboxScreenImg" alt="Isolated Virtual Laptop Screen" style="display:none;" />
+            <iframe id="sandboxVncFrame" title="Virtual Laptop Interactive noVNC" style="display:none;"></iframe>
+            <div id="screenEmpty" class="screen-empty">
+              Virtual laptop screen preview is ready.<br />
+              Run in <code>docker compose up</code> or <code>GitHub Codespaces</code> to stream the full isolated Linux desktop &amp; Chromium live here.
+            </div>
+          </div>
+
+          <form id="browseForm" class="command-row">
+            <input id="browseUrlInput" class="input mono" type="text" placeholder="https://github.com/orhanislam/desktop-controller" />
+            <button class="btn sm primary" type="submit">Browse</button>
+          </form>
+
+          <div class="quick-bar">
+            <button id="btnSnapScreen" class="btn sm" type="button">Refresh Screen</button>
+            <button id="btnOpenTerminal" class="btn sm" type="button">Open Terminal</button>
+            <button id="btnOpenFiles" class="btn sm" type="button">List Workspace</button>
+          </div>
+
+          <div class="shell-box">
+            <p class="section-label">Isolated Sandbox Shell (<span id="sandboxCwd">/workspace</span>)</p>
+            <form id="shellForm" class="command-row">
+              <input id="shellInput" class="input mono" type="text" placeholder="ls -la && uname -a" autocomplete="off" />
+              <button class="btn sm" type="submit">Run</button>
+            </form>
+            <pre id="shellOutput" class="shell-output">Ready. Commands execute strictly inside the isolated virtual laptop workspace.</pre>
+          </div>
+        </div>
+
+        <!-- Tab 2: Connected Programs & Antigravity Projects -->
+        <div id="tab-programs" class="tab-pane" role="tabpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <p class="section-label">Connected Programs &amp; Antigravity Projects</p>
+            <button id="btnRefreshPrograms" class="btn sm" type="button">Sync</button>
+          </div>
+
+          <div id="programList" class="program-list"></div>
+
+          <form id="addProgramForm" class="add-program-form">
+            <p class="section-label full">Connect a New Program to Jarvis &amp; Antigravity</p>
+            <input id="progName" class="input" type="text" placeholder="Program name (e.g. My App)" required />
+            <select id="progType" class="input">
+              <option value="web-app">Web App / URL</option>
+              <option value="github-repo">GitHub Repo (owner/repo)</option>
+              <option value="script">Isolated Shell Script</option>
+              <option value="mcp-server">MCP Server / Tool</option>
+            </select>
+            <input id="progTarget" class="input mono full" type="text" placeholder="URL, owner/repo, or command..." required />
+            <button class="btn primary full" type="submit">Connect Program</button>
+          </form>
+        </div>
+
+        <!-- Tab 3: Live Mission Timeline -->
+        <div id="tab-feed" class="tab-pane" role="tabpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <p class="section-label">Real-Time Bot &amp; Telegram Stream</p>
+            <span id="viewerCount" class="section-label">1 viewer</span>
+          </div>
+          <div id="feedList" class="feed-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Antigravity MCP Connection Modal -->
+  <div id="mcpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mcpModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="mcpModalTitle">Connect Antigravity to J.A.R.V.I.S. Virtual Laptop</h2>
+        <button id="btnCloseMcp" class="btn sm" type="button">Close</button>
+      </div>
+      <div style="font-size:0.85rem;color:var(--text-soft);line-height:1.55;">
+        Add this entry to your Antigravity MCP configuration so Antigravity can execute isolated virtual laptop commands, browse web pages, launch connected programs, trigger website animations, and report to Telegram:
+      </div>
+      <pre id="mcpConfigCode" class="code-block">Loading MCP config...</pre>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="mcpCopyMsg" style="font-size:0.8rem;color:var(--emerald);"></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a
+            class="btn"
+            href="https://github.com/codespaces/new?hide_repo_select=true&amp;ref=main&amp;repo=orhanislam/desktop-controller"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Launch GitHub Codespace</a>
+          <button id="btnCopyMcp" class="btn primary" type="button">Copy MCP JSON</button>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <p class="section-label">Remote J.A.R.V.I.S. Backend URL (optional for GitHub Pages)</p>
+        <div class="command-row">
+          <input id="remoteUrlInput" class="input mono" type="text" placeholder="Leave empty for same host, or paste https://...-3847.app.github.dev" />
+          <button id="btnSaveRemote" class="btn sm primary" type="button">Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const DEFAULT_BOTS = [
+        { id: 'jarvis', name: 'J.A.R.V.I.S. Core', role: 'Central Orchestrator', x: 0.5, y: 0.48, accent: '#38bdf8', status: 'idle', task: 'Standby', detail: '', runs: 0, lastLatencyMs: null },
+        { id: 'telegram', name: 'Telegram Link', role: 'Chat, Voice & Alerts', x: 0.17, y: 0.25, accent: '#22d3ee', status: 'idle', task: 'Standby', detail: '', runs: 0, lastLatencyMs: null },
+        { id: 'antigravity', name: 'Antigravity Agent', role: 'Code, Projects & Plans', x: 0.83, y: 0.25, accent: '#10b981', status: 'idle', task: 'Standby', detail: '', runs: 0, lastLatencyMs: null },
+        { id: 'sandbox', name: 'Virtual Laptop', role: 'Isolated Linux Desktop', x: 0.82, y: 0.74, accent: '#38bdf8', status: 'idle', task: 'Standby', detail: '', runs: 0, lastLatencyMs: null },
+        { id: 'browser', name: 'Browser Bot', role: 'Autonomous Chromium', x: 0.5, y: 0.86, accent: '#f59e0b', status: 'idle', task: 'Standby', detail: '', runs: 0, lastLatencyMs: null },
+        { id: 'programs', name: 'Program Hub', role: 'Connected Apps & MCP', x: 0.18, y: 0.74, accent: '#06b6d4', status: 'idle', task: 'Standby', detail: '', runs: 0, lastLatencyMs: null }
+      ];
+
+      const LINKS = [
+        ['telegram', 'jarvis'],
+        ['antigravity', 'jarvis'],
+        ['sandbox', 'jarvis'],
+        ['browser', 'jarvis'],
+        ['programs', 'jarvis'],
+        ['programs', 'antigravity'],
+        ['antigravity', 'sandbox'],
+        ['sandbox', 'browser'],
+        ['telegram', 'programs']
+      ];
+
+      const state = {
+        bots: new Map(DEFAULT_BOTS.map((b) => [b.id, { ...b }])),
+        beams: [],
+        events: [],
+        selectedBotId: 'jarvis',
+        sandbox: null,
+        screenMode: 'shot',
+        connected: false,
+        mcpConfig: null
+      };
+
+      const canvas = document.getElementById('jarvisCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = 800;
+      let height = 460;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = Math.max(320, Math.floor(rect.width));
+        height = Math.max(360, Math.floor(rect.height));
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function botPos(bot, t) {
+        const bobX = bot.id === 'jarvis' ? 0 : Math.cos(t * 0.0009 + bot.x * 9) * 3.5;
+        const bobY = bot.id === 'jarvis' ? 0 : Math.sin(t * 0.0012 + bot.y * 9) * 4.5;
+        return {
+          x: bot.x * width + bobX,
+          y: bot.y * height + bobY
+        };
+      }
+
+      function statusColor(bot) {
+        if (bot.status === 'acting') return '#10b981';
+        if (bot.status === 'thinking') return '#38bdf8';
+        if (bot.status === 'waiting') return '#f59e0b';
+        if (bot.status === 'error') return '#ef4444';
+        return bot.accent || '#38bdf8';
+      }
+
+      function spawnBeam(beam) {
+        state.beams.push({
+          ...beam,
+          bornAt: performance.now(),
+          duration: 1350
+        });
+        if (state.beams.length > 24) state.beams.shift();
+      }
+
+      function drawBotIcon(id, x, y, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.7;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (id === 'jarvis') {
+          ctx.beginPath();
+          ctx.arc(x, y, 10, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (id === 'telegram') {
+          ctx.beginPath();
+          ctx.moveTo(x - 9, y + 1);
+          ctx.lineTo(x + 9, y - 7);
+          ctx.lineTo(x + 4, y + 8);
+          ctx.lineTo(x - 1, y + 3);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (id === 'antigravity') {
+          ctx.beginPath();
+          ctx.moveTo(x, y - 9);
+          ctx.lineTo(x + 8, y + 7);
+          ctx.lineTo(x - 8, y + 7);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x - 4, y + 2);
+          ctx.lineTo(x + 4, y + 2);
+          ctx.stroke();
+        } else if (id === 'sandbox') {
+          ctx.strokeRect(x - 9, y - 7, 18, 12);
+          ctx.beginPath();
+          ctx.moveTo(x - 12, y + 8);
+          ctx.lineTo(x + 12, y + 8);
+          ctx.stroke();
+        } else if (id === 'browser') {
+          ctx.beginPath();
+          ctx.arc(x, y, 9, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x - 9, y);
+          ctx.lineTo(x + 9, y);
+          ctx.moveTo(x, y - 9);
+          ctx.quadraticCurveTo(x + 5, y, x, y + 9);
+          ctx.moveTo(x, y - 9);
+          ctx.quadraticCurveTo(x - 5, y, x, y + 9);
+          ctx.stroke();
+        } else if (id === 'programs') {
+          ctx.strokeRect(x - 8, y - 8, 6.5, 6.5);
+          ctx.strokeRect(x + 1.5, y - 8, 6.5, 6.5);
+          ctx.strokeRect(x - 8, y + 1.5, 6.5, 6.5);
+          ctx.strokeRect(x + 1.5, y + 1.5, 6.5, 6.5);
+        }
+        ctx.restore();
+      }
+
+      function render(now) {
+        ctx.clearRect(0, 0, width, height);
+
+        const core = state.bots.get('jarvis');
+        const corePos = botPos(core, now);
+        const coreActive = core.status === 'acting' || core.status === 'thinking' || state.beams.length > 0;
+        const spinBoost = coreActive ? 2.6 : 1;
+
+        // Ambient radial orbital rings centered on Jarvis Core
+        ctx.save();
+        ctx.translate(corePos.x, corePos.y);
+
+        const outerR = Math.min(width, height) * 0.37;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Calibrated rotating arc-reactor rings
+        const ringSpecs = [
+          { r: 58, dash: [24, 14], speed: 0.00045 * spinBoost, alpha: coreActive ? 0.55 : 0.28 },
+          { r: 74, dash: [6, 10], speed: -0.0003 * spinBoost, alpha: coreActive ? 0.36 : 0.18 },
+          { r: 96, dash: [42, 30], speed: 0.0002 * spinBoost, alpha: 0.15 }
+        ];
+        for (const ring of ringSpecs) {
+          ctx.save();
+          ctx.rotate(now * ring.speed);
+          ctx.setLineDash(ring.dash);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${ring.alpha})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Draw structural conduits between bot nodes
+        for (const [fromId, toId] of LINKS) {
+          const a = state.bots.get(fromId);
+          const b = state.bots.get(toId);
+          if (!a || !b) continue;
+          const p1 = botPos(a, now);
+          const p2 = botPos(b, now);
+          const midX = (p1.x + p2.x) / 2 + (p2.y - p1.y) * 0.08;
+          const midY = (p1.y + p2.y) / 2 - (p2.x - p1.x) * 0.08;
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(148, 179, 206, 0.14)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.quadraticCurveTo(midX, midY, p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw animated beams & packets
+        const aliveBeams = [];
+        for (const beam of state.beams) {
+          const progress = (now - beam.bornAt) / beam.duration;
+          if (progress >= 1) continue;
+          aliveBeams.push(beam);
+
+          const a = state.bots.get(beam.from);
+          const b = state.bots.get(beam.to);
+          if (!a || !b) continue;
+          const p1 = botPos(a, now);
+          const p2 = botPos(b, now);
+          const cx = (p1.x + p2.x) / 2 + (p2.y - p1.y) * 0.12;
+          const cy = (p1.y + p2.y) / 2 - (p2.x - p1.x) * 0.12;
+
+          // Active conduit highlight
+          ctx.save();
+          ctx.strokeStyle = beam.accent || '#38bdf8';
+          ctx.globalAlpha = Math.sin(progress * Math.PI) * 0.65;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.quadraticCurveTo(cx, cy, p2.x, p2.y);
+          ctx.stroke();
+
+          // Packet point on quadratic Bezier
+          const inv = 1 - progress;
+          const px = inv * inv * p1.x + 2 * inv * progress * cx + progress * progress * p2.x;
+          const py = inv * inv * p1.y + 2 * inv * progress * cy + progress * progress * p2.y;
+
+          ctx.globalAlpha = 1;
+          ctx.shadowColor = beam.accent || '#38bdf8';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#f0f9ff';
+          ctx.beginPath();
+          ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (beam.label && progress > 0.2 && progress < 0.8) {
+            const labelAlpha = Math.min(1, Math.min(progress - 0.2, 0.8 - progress) * 8);
+            ctx.globalAlpha = labelAlpha;
+            ctx.shadowBlur = 0;
+            ctx.font = '500 10.5px "JetBrains Mono", monospace';
+            const textW = ctx.measureText(beam.label).width;
+            const padX = 7;
+            const boxX = Math.max(8, Math.min(width - textW - padX * 2 - 8, px - textW / 2 - padX));
+            const boxY = Math.max(8, py - 24);
+            ctx.fillStyle = 'rgba(6, 11, 18, 0.94)';
+            ctx.strokeStyle = beam.accent || '#38bdf8';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, textW + padX * 2, 19, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#e6f0f8';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(beam.label, boxX + textW / 2 + padX, boxY + 9.5);
+          }
+          ctx.restore();
+        }
+        state.beams = aliveBeams;
+
+        // Draw Bot Nodes
+        for (const bot of state.bots.values()) {
+          const p = botPos(bot, now);
+          const isCore = bot.id === 'jarvis';
+          const r = isCore ? 34 : 25;
+          const color = statusColor(bot);
+          const isSelected = bot.id === state.selectedBotId;
+          const isBusy = bot.status === 'acting' || bot.status === 'thinking';
+
+          ctx.save();
+
+          // Pulse wave when active
+          if (isBusy) {
+            const pulse = (now % 1400) / 1400;
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = (1 - pulse) * 0.6;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r + pulse * 24, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Housing circle
+          ctx.globalAlpha = 1;
+          const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, r);
+          grad.addColorStop(0, 'rgba(18, 32, 48, 0.96)');
+          grad.addColorStop(1, 'rgba(7, 13, 21, 0.96)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.lineWidth = isSelected ? 2.4 : 1.6;
+          ctx.strokeStyle = isSelected ? '#e6f0f8' : color;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = isBusy ? 18 : 8;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Active spinning inner arc
+          if (isBusy) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(now * 0.004);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, r + 5, 0, Math.PI * 0.7);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          drawBotIcon(bot.id, p.x, p.y, color);
+
+          // Labels
+          ctx.textAlign = 'center';
+          ctx.font = '600 12.5px "Space Grotesk", sans-serif';
+          ctx.fillStyle = '#e6f0f8';
+          ctx.fillText(bot.name, p.x, p.y + r + 16);
+
+          const subText = isBusy && bot.task ? bot.task.slice(0, 28) : bot.role;
+          ctx.font = '400 10.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = isBusy ? color : '#7b93ab';
+          ctx.fillText(subText, p.x, p.y + r + 31);
+
+          ctx.restore();
+        }
+
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+
+      canvas.addEventListener('click', (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        const my = ev.clientY - rect.top;
+        const now = performance.now();
+        for (const bot of state.bots.values()) {
+          const p = botPos(bot, now);
+          const r = bot.id === 'jarvis' ? 38 : 30;
+          if (Math.hypot(mx - p.x, my - p.y) <= r) {
+            state.selectedBotId = bot.id;
+            updateInspector();
+            break;
+          }
+        }
+      });
+
+      function updateInspector() {
+        const bot = state.bots.get(state.selectedBotId) || state.bots.get('jarvis');
+        if (!bot) return;
+        document.getElementById('inspName').textContent = bot.name;
+        document.getElementById('inspDetail').textContent = bot.detail || bot.task || bot.role;
+        document.getElementById('inspStatus').textContent = String(bot.status || 'idle').toUpperCase();
+        document.getElementById('inspRuns').textContent = String(bot.runs || 0);
+        document.getElementById('inspLatency').textContent =
+          bot.lastLatencyMs != null ? `${bot.lastLatencyMs}ms` : '--';
+      }
+
+      function renderFeed() {
+        const list = document.getElementById('feedList');
+        if (!state.events.length) {
+          list.innerHTML = '<div class="feed-row" style="color:var(--text-soft);">Waiting for live Telegram, Antigravity, or virtual laptop events...</div>';
+          return;
+        }
+        const recent = state.events.slice(-30).reverse();
+        list.innerHTML = recent
+          .map((e) => {
+            const ts = new Date(e.timestamp || Date.now()).toLocaleTimeString();
+            const bot = escapeHtml(e.botId || e.type || 'jarvis');
+            const label = escapeHtml(e.label || e.type || '');
+            const detail = e.detail ? `<div style="color:var(--text-soft);font-size:0.75rem;margin-top:2px;">${escapeHtml(e.detail)}</div>` : '';
+            return `<div class="feed-row"><div class="feed-meta"><span class="feed-bot">${bot}</span><span>${ts}</span></div><div>${label}</div>${detail}</div>`;
+          })
+          .join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function applyBotUpdate(botData) {
+        if (!botData || !botData.id) return;
+        const existing = state.bots.get(botData.id) || {};
+        state.bots.set(botData.id, { ...existing, ...botData });
+        if (botData.id === state.selectedBotId) updateInspector();
+      }
+
+      const FALLBACK_PROGRAMS = {
+        all: [
+          { id: 'gh:desktop-controller', name: 'Desktop Controller (J.A.R.V.I.S.)', type: 'github-repo', target: 'orhanislam/desktop-controller', builtin: true },
+          { id: 'gh:starline-real-estate-site', name: 'Starline Real Estate', type: 'github-repo', target: 'orhanislam/starline-real-estate-site', builtin: true },
+          { id: 'gh:nur-parfums-bg', name: 'Нур Пазар (Online Store)', type: 'github-repo', target: 'orhanislam/nur-parfums-bg', builtin: true },
+          { id: 'gh:Mp3mp4converter', name: 'MP3/MP4 Converter', type: 'github-repo', target: 'orhanislam/Mp3mp4converter', builtin: true },
+          { id: 'sandbox:browser', name: 'Virtual Chromium', type: 'sandbox-app', target: 'browser', builtin: true },
+          { id: 'sandbox:terminal', name: 'Virtual Terminal', type: 'sandbox-app', target: 'terminal', builtin: true }
+        ]
+      };
+
+      const FALLBACK_MCP_CONFIG = {
+        mcpServers: {
+          'jarvis-virtual-laptop': {
+            command: 'node',
+            args: ['/path/to/desktop-controller/src/jarvis-mcp-server.js'],
+            env: { JARVIS_URL: 'http://127.0.0.1:3847' }
+          }
+        }
+      };
+
+      let activeEventSource = null;
+
+      function getApiBase() {
+        try {
+          return String(localStorage.getItem('jarvis_remote_url') || '').trim().replace(/\/+$/, '');
+        } catch {
+          return '';
+        }
+      }
+
+      function isStaticGithubPages() {
+        return window.location.hostname.endsWith('.github.io') && !getApiBase();
+      }
+
+      function apiUrl(endpoint) {
+        const base = getApiBase();
+        return base ? `${base}${endpoint}` : endpoint;
+      }
+
+      function connectSSE() {
+        const sseDot = document.getElementById('dotSse');
+        const sseVal = document.getElementById('valSse');
+        if (activeEventSource) {
+          activeEventSource.close();
+          activeEventSource = null;
+        }
+        if (isStaticGithubPages()) {
+          state.connected = false;
+          sseDot.className = 'status-dot live';
+          sseVal.textContent = 'GitHub Pages';
+          return;
+        }
+        try {
+          const es = new EventSource(apiUrl('/api/jarvis/events'));
+          activeEventSource = es;
+          es.addEventListener('open', () => {
+            state.connected = true;
+            sseDot.className = 'status-dot live';
+            sseVal.textContent = 'LIVE SSE';
+          });
+          es.addEventListener('snapshot', (ev) => {
+            const snap = JSON.parse(ev.data);
+            (snap.bots || []).forEach(applyBotUpdate);
+            state.events = snap.events || [];
+            document.getElementById('viewerCount').textContent = `${snap.connectedViewers || 1} live viewer(s)`;
+            updateInspector();
+            renderFeed();
+          });
+          es.addEventListener('bot_state', (ev) => {
+            applyBotUpdate(JSON.parse(ev.data));
+          });
+          es.addEventListener('beam', (ev) => {
+            spawnBeam(JSON.parse(ev.data));
+          });
+          es.addEventListener('activity', (ev) => {
+            state.events.push(JSON.parse(ev.data));
+            if (state.events.length > 100) state.events.shift();
+            renderFeed();
+          });
+          es.onerror = () => {
+            state.connected = false;
+            sseDot.className = 'status-dot';
+            sseVal.textContent = 'Demo / Offline';
+          };
+        } catch {
+          sseDot.className = 'status-dot';
+          sseVal.textContent = 'Standalone';
+        }
+      }
+
+      async function fetchJson(url, opts = {}) {
+        const res = await fetch(apiUrl(url), opts);
+        const text = await res.text();
+        let data = {};
+        if (text) {
+          try {
+            data = JSON.parse(text);
+          } catch {
+            data = { error: text.slice(0, 180) };
+          }
+        }
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      async function loadStateAndPrograms() {
+        if (isStaticGithubPages()) {
+          document.getElementById('valSandbox').textContent = 'Codespace Ready';
+          document.getElementById('dotSandbox').className = 'status-dot live';
+          document.getElementById('valTelegram').textContent = 'Bridge Ready';
+          document.getElementById('mcpConfigCode').textContent = JSON.stringify(FALLBACK_MCP_CONFIG, null, 2);
+          renderPrograms(FALLBACK_PROGRAMS);
+          return;
+        }
+        try {
+          const data = await fetchJson('/api/jarvis/state');
+          state.sandbox = data.sandbox;
+          state.mcpConfig = data.mcpConfig;
+
+          const sb = data.sandbox || {};
+          document.getElementById('valSandbox').textContent = sb.mode || 'isolated';
+          document.getElementById('dotSandbox').className = 'status-dot live';
+          document.getElementById('sandboxCwd').textContent = sb.workspaceDir || '/workspace';
+
+          const tg = data.telegram || {};
+          document.getElementById('valTelegram').textContent = tg.running
+            ? `@${tg.botUsername || 'paired'}`
+            : 'Standby';
+          document.getElementById('dotTelegram').className = tg.running ? 'status-dot live' : 'status-dot';
+
+          if (data.mcpConfig) {
+            document.getElementById('mcpConfigCode').textContent = JSON.stringify(data.mcpConfig, null, 2);
+          }
+
+          renderPrograms(data.programs);
+        } catch {
+          document.getElementById('valSandbox').textContent = 'local preview';
+          document.getElementById('valTelegram').textContent = 'Standby';
+          document.getElementById('mcpConfigCode').textContent = JSON.stringify(FALLBACK_MCP_CONFIG, null, 2);
+          renderPrograms(FALLBACK_PROGRAMS);
+        }
+      }
+
+      function renderPrograms(programsPayload) {
+        const listEl = document.getElementById('programList');
+        const all = programsPayload?.all || [];
+        document.getElementById('valPrograms').textContent = String(all.length);
+        if (!all.length) {
+          listEl.innerHTML = '<div class="feed-row" style="color:var(--text-soft);">No programs registered yet. Connect one below.</div>';
+          return;
+        }
+        listEl.innerHTML = all
+          .map((p) => {
+            const cls = p.type === 'antigravity-project' ? 'agy' : p.type === 'web-app' || p.type === 'github-repo' ? 'web' : '';
+            const rmBtn = p.builtin
+              ? ''
+              : `<button class="btn sm" type="button" data-remove="${escapeHtml(p.id)}">Remove</button>`;
+            return `
+              <div class="program-item">
+                <div class="program-info">
+                  <div class="program-name">
+                    <span>${escapeHtml(p.name)}</span>
+                    <span class="type-tag ${cls}">${escapeHtml(p.type)}</span>
+                  </div>
+                  <div class="program-target">${escapeHtml(p.target)}</div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn sm primary" type="button" data-launch="${escapeHtml(p.id)}">Launch</button>
+                  ${rmBtn}
+                </div>
+              </div>`;
+          })
+          .join('');
+      }
+
+      async function refreshScreen() {
+        if (state.screenMode === 'vnc') {
+          const img = document.getElementById('sandboxScreenImg');
+          const frame = document.getElementById('sandboxVncFrame');
+          const empty = document.getElementById('screenEmpty');
+          img.style.display = 'none';
+          const vncPort = state.sandbox?.vncPort || 6080;
+          const vncUrl = state.sandbox?.vncPath || resolveVncUrl(vncPort);
+          if (frame.src !== vncUrl) frame.src = vncUrl;
+          frame.style.display = 'block';
+          empty.style.display = 'none';
+          return;
+        }
+
+        const img = document.getElementById('sandboxScreenImg');
+        const frame = document.getElementById('sandboxVncFrame');
+        const empty = document.getElementById('screenEmpty');
+        frame.style.display = 'none';
+
+        try {
+          const res = await fetch(`/api/jarvis/screen?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.status === 200) {
+            const blob = await res.blob();
+            const objUrl = URL.createObjectURL(blob);
+            if (img.dataset.blobUrl) URL.revokeObjectURL(img.dataset.blobUrl);
+            img.dataset.blobUrl = objUrl;
+            img.src = objUrl;
+            img.style.display = 'block';
+            empty.style.display = 'none';
+          } else {
+            img.style.display = 'none';
+            empty.style.display = 'block';
+          }
+        } catch {
+          img.style.display = 'none';
+          empty.style.display = 'block';
+        }
+      }
+
+      function resolveVncUrl(vncPort) {
+        const host = window.location.hostname;
+        if (host.endsWith('.app.github.dev')) {
+          const swapped = host.replace(/-\d+\.app\.github\.dev$/, `-${vncPort}.app.github.dev`);
+          return `https://${swapped}/vnc.html?autoconnect=true&resize=scale`;
+        }
+        return `${window.location.protocol}//${host}:${vncPort}/vnc.html?autoconnect=true&resize=scale`;
+      }
+
+      function triggerLocalDemo(scenario) {
+        const steps = [
+          [0, () => { applyBotUpdate({ id: 'telegram', status: 'acting', task: 'Telegram command', runs: (state.bots.get('telegram')?.runs || 0) + 1 }); spawnBeam({ from: 'telegram', to: 'jarvis', label: 'Incoming task', accent: '#22d3ee' }); }],
+          [450, () => { applyBotUpdate({ id: 'jarvis', status: 'thinking', task: 'Routing mission', runs: (state.bots.get('jarvis')?.runs || 0) + 1 }); spawnBeam({ from: 'jarvis', to: 'antigravity', label: 'Project sync', accent: '#10b981' }); }],
+          [1100, () => { applyBotUpdate({ id: 'antigravity', status: 'acting', task: 'Coding & verifying', runs: (state.bots.get('antigravity')?.runs || 0) + 1 }); spawnBeam({ from: 'antigravity', to: 'sandbox', label: 'Run isolated build', accent: '#38bdf8' }); }],
+          [1900, () => { applyBotUpdate({ id: 'sandbox', status: 'acting', task: 'Virtual desktop active', runs: (state.bots.get('sandbox')?.runs || 0) + 1 }); spawnBeam({ from: 'sandbox', to: 'browser', label: 'Verify web preview', accent: '#f59e0b' }); }],
+          [2650, () => { applyBotUpdate({ id: 'browser', status: 'acting', task: 'Capturing frame', runs: (state.bots.get('browser')?.runs || 0) + 1 }); spawnBeam({ from: 'browser', to: 'jarvis', label: 'Verified OK', accent: '#10b981' }); }],
+          [3400, () => { spawnBeam({ from: 'jarvis', to: 'telegram', label: 'Reply + screenshot', accent: '#10b981' }); for (const b of state.bots.values()) applyBotUpdate({ id: b.id, status: 'idle', task: 'Standby' }); }]
+        ];
+        for (const [ms, fn] of steps) setTimeout(fn, ms);
+      }
+
+      async function runSimulation(scenario = 'full') {
+        try {
+          await fetchJson('/api/jarvis/simulate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ scenario })
+          });
+        } catch {
+          triggerLocalDemo(scenario);
+        }
+      }
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      // Simulation triggers
+      document.getElementById('btnSimulate').addEventListener('click', () => runSimulation('full'));
+      document.querySelectorAll('[data-sim]').forEach((b) => {
+        b.addEventListener('click', () => runSimulation(b.dataset.sim));
+      });
+
+      // Screen mode switch
+      document.getElementById('btnModeShot').addEventListener('click', () => {
+        state.screenMode = 'shot';
+        document.getElementById('btnModeShot').classList.add('active');
+        document.getElementById('btnModeVnc').classList.remove('active');
+        refreshScreen();
+      });
+      document.getElementById('btnModeVnc').addEventListener('click', () => {
+        state.screenMode = 'vnc';
+        document.getElementById('btnModeVnc').classList.add('active');
+        document.getElementById('btnModeShot').classList.remove('active');
+        refreshScreen();
+      });
+      document.getElementById('btnSnapScreen').addEventListener('click', refreshScreen);
+
+      // Command dispatch
+      document.getElementById('commandForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const input = document.getElementById('commandInput');
+        const banner = document.getElementById('replyBanner');
+        const text = input.value.trim();
+        if (!text) return;
+        const mirrorTelegram = document.getElementById('chkMirrorTelegram').checked;
+        input.value = '';
+        banner.textContent = 'Dispatching to J.A.R.V.I.S...';
+        banner.classList.add('visible');
+        try {
+          const data = await fetchJson('/api/jarvis/command', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, mirrorTelegram })
+          });
+          banner.textContent = data.reply || 'Done.';
+        } catch (err) {
+          banner.textContent = `Error: ${err.message}`;
+        }
+      });
+
+      // Sandbox browse
+      document.getElementById('browseForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const url = document.getElementById('browseUrlInput').value.trim();
+        if (!url) return;
+        const out = document.getElementById('shellOutput');
+        out.textContent = `Opening ${url} in virtual laptop browser...`;
+        try {
+          const data = await fetchJson('/api/jarvis/sandbox/browse', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+          });
+          out.textContent = data.ok ? `Opened: ${data.url}` : data.error || 'Could not open browser.';
+          setTimeout(refreshScreen, 1600);
+        } catch (err) {
+          out.textContent = err.message;
+        }
+      });
+
+      // Quick sandbox actions
+      document.getElementById('btnOpenTerminal').addEventListener('click', async () => {
+        const out = document.getElementById('shellOutput');
+        try {
+          const data = await fetchJson('/api/jarvis/programs/sandbox%3Aterminal/launch', { method: 'POST' });
+          out.textContent = data.message || 'Launched virtual terminal.';
+        } catch (err) {
+          out.textContent = err.message;
+        }
+      });
+
+      document.getElementById('btnOpenFiles').addEventListener('click', async () => {
+        const out = document.getElementById('shellOutput');
+        try {
+          const data = await fetchJson('/api/jarvis/sandbox/files');
+          const files = data.files || [];
+          out.textContent = files.length
+            ? files.map((f) => `${f.type === 'dir' ? '[DIR] ' : '      '}${f.name} (${f.size}B)`).join('\n')
+            : '(Virtual laptop workspace is currently empty)';
+        } catch (err) {
+          out.textContent = err.message;
+        }
+      });
+
+      // Sandbox shell
+      document.getElementById('shellForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const input = document.getElementById('shellInput');
+        const out = document.getElementById('shellOutput');
+        const command = input.value.trim();
+        if (!command) return;
+        out.textContent = `$ ${command}\nRunning...`;
+        try {
+          const data = await fetchJson('/api/jarvis/sandbox/exec', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ command })
+          });
+          const text = [data.stdout, data.stderr].filter(Boolean).join('\n') || '(no output)';
+          out.textContent = `$ ${command}\n${text}`;
+        } catch (err) {
+          out.textContent = `$ ${command}\nError: ${err.message}`;
+        }
+      });
+
+      // Program Hub actions
+      document.getElementById('btnRefreshPrograms').addEventListener('click', loadStateAndPrograms);
+
+      document.getElementById('programList').addEventListener('click', async (ev) => {
+        const launchBtn = ev.target.closest('[data-launch]');
+        const removeBtn = ev.target.closest('[data-remove]');
+        const banner = document.getElementById('replyBanner');
+        if (launchBtn) {
+          const id = launchBtn.dataset.launch;
+          banner.textContent = `Launching ${id}...`;
+          banner.classList.add('visible');
+          if (isStaticGithubPages()) {
+            const item = FALLBACK_PROGRAMS.all.find((p) => p.id === id);
+            spawnBeam({ from: 'jarvis', to: 'programs', label: item?.name || id, accent: '#06b6d4' });
+            if (item?.type === 'github-repo') {
+              const repoUrl = `https://github.com/${item.target}`;
+              spawnBeam({ from: 'programs', to: 'browser', label: 'Open GitHub', accent: '#f59e0b' });
+              window.open(repoUrl, '_blank', 'noopener,noreferrer');
+              banner.textContent = `Opened ${repoUrl} (launch your Codespace backend to run directly inside Virtual Laptop).`;
+            } else {
+              spawnBeam({ from: 'programs', to: 'sandbox', label: 'Start Codespace', accent: '#38bdf8' });
+              banner.textContent = 'Click "Antigravity MCP" -> "Launch GitHub Codespace" to connect your live isolated Linux virtual laptop.';
+            }
+            return;
+          }
+          try {
+            const data = await fetchJson(`/api/jarvis/programs/${encodeURIComponent(id)}/launch`, {
+              method: 'POST'
+            });
+            banner.textContent = data.message || 'Launched.';
+          } catch (err) {
+            banner.textContent = `Error: ${err.message}`;
+          }
+        } else if (removeBtn) {
+          const id = removeBtn.dataset.remove;
+          try {
+            await fetchJson(`/api/jarvis/programs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            await loadStateAndPrograms();
+          } catch (err) {
+            banner.textContent = `Error: ${err.message}`;
+            banner.classList.add('visible');
+          }
+        }
+      });
+
+      document.getElementById('addProgramForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const name = document.getElementById('progName').value.trim();
+        const type = document.getElementById('progType').value;
+        const target = document.getElementById('progTarget').value.trim();
+        try {
+          await fetchJson('/api/jarvis/programs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, type, target })
+          });
+          document.getElementById('progName').value = '';
+          document.getElementById('progTarget').value = '';
+          await loadStateAndPrograms();
+        } catch (err) {
+          const banner = document.getElementById('replyBanner');
+          banner.textContent = `Error: ${err.message}`;
+          banner.classList.add('visible');
+        }
+      });
+
+      // MCP Modal
+      const mcpModal = document.getElementById('mcpModal');
+      document.getElementById('btnMcpModal').addEventListener('click', () => mcpModal.classList.add('open'));
+      document.getElementById('btnCloseMcp').addEventListener('click', () => mcpModal.classList.remove('open'));
+      mcpModal.addEventListener('click', (ev) => {
+        if (ev.target === mcpModal) mcpModal.classList.remove('open');
+      });
+      document.getElementById('btnCopyMcp').addEventListener('click', async () => {
+        const text = document.getElementById('mcpConfigCode').textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+          document.getElementById('mcpCopyMsg').textContent = 'Copied MCP configuration.';
+        } catch {
+          document.getElementById('mcpCopyMsg').textContent = 'Select and copy the JSON above.';
+        }
+      });
+
+      const remoteInput = document.getElementById('remoteUrlInput');
+      if (remoteInput) remoteInput.value = getApiBase();
+      document.getElementById('btnSaveRemote')?.addEventListener('click', () => {
+        const val = String(remoteInput?.value || '').trim().replace(/\/+$/, '');
+        try {
+          if (val) localStorage.setItem('jarvis_remote_url', val);
+          else localStorage.removeItem('jarvis_remote_url');
+        } catch {}
+        document.getElementById('mcpCopyMsg').textContent = val
+          ? `Connected to ${val}`
+          : 'Cleared remote URL (same-host / standalone mode).';
+        connectSSE();
+        loadStateAndPrograms();
+        refreshScreen();
+      });
+
+      connectSSE();
+      loadStateAndPrograms();
+      if (!isStaticGithubPages()) {
+        refreshScreen();
+      } else {
+        setTimeout(() => triggerLocalDemo('full'), 700);
+      }
+      setInterval(() => {
+        if (!isStaticGithubPages() && state.screenMode === 'shot' && document.visibilityState === 'visible') {
+          refreshScreen();
+        }
+      }, 4000);
+    })();
+  </script>
+</body>
+</html>
