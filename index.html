@@ -944,7 +944,7 @@
               id="commandInput"
               class="input"
               type="text"
-              placeholder="Command J.A.R.V.I.S. (e.g. /brief, /weather София, /rates 100 EUR BGN, /skill system-doctor, or sh ls -la)..."
+              placeholder="Command J.A.R.V.I.S. (e.g. /brief, /todo add ..., /calc vat 120, /tr en Здравей, /ping github.com, /wiki Node.js)..."
               autocomplete="off"
             />
             <button id="btnDispatch" class="btn primary" type="submit">Dispatch</button>
@@ -1016,7 +1016,7 @@
         <!-- Tab 2: Modular J.A.R.V.I.S. Skills Engine -->
         <div id="tab-skills" class="tab-pane" role="tabpanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 21 tools</span>)</p>
+            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 29 tools</span>)</p>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <input id="skillSearchInput" class="input" type="search" placeholder="Search skills..." style="padding:5px 8px;font-size:0.75rem;width:130px;flex:0;" />
               <select id="skillCategoryFilter" class="input" style="padding:5px 8px;font-size:0.75rem;flex:0;">
@@ -1024,10 +1024,15 @@
                 <option value="automation">automation</option>
                 <option value="research">research</option>
                 <option value="coding">coding</option>
+                <option value="language">language</option>
+                <option value="productivity">productivity</option>
                 <option value="weather">weather</option>
                 <option value="finance">finance</option>
                 <option value="memory">memory</option>
                 <option value="data">data</option>
+                <option value="network">network</option>
+                <option value="media">media</option>
+                <option value="documents">documents</option>
                 <option value="github">github</option>
                 <option value="security">security</option>
                 <option value="system">system</option>
@@ -1051,10 +1056,15 @@
               <option value="automation">automation</option>
               <option value="research">research</option>
               <option value="coding">coding</option>
+              <option value="language">language</option>
+              <option value="productivity">productivity</option>
               <option value="weather">weather</option>
               <option value="finance">finance</option>
               <option value="memory">memory</option>
               <option value="data">data</option>
+              <option value="network">network</option>
+              <option value="media">media</option>
+              <option value="documents">documents</option>
               <option value="github">github</option>
               <option value="security">security</option>
               <option value="system">system</option>
@@ -1172,7 +1182,7 @@
         beams: [],
         events: [],
         skills: [],
-        toolsCount: 21,
+        toolsCount: 29,
         selectedBotId: 'jarvis',
         sandbox: null,
         screenMode: 'shot',
@@ -1564,19 +1574,27 @@
       };
 
       const FALLBACK_SKILLS = {
-        total: 16,
-        enabledCount: 16,
-        toolsCount: 21,
+        total: 24,
+        enabledCount: 24,
+        toolsCount: 29,
         skills: [
           { name: 'mission-orchestrator', title: 'Мулти-Умение Автопилот (Chaining)', category: 'automation', icon: '🔗', priority: 85, description: 'Разбива сложни многостъпкови задачи на фази, комбинира 2-3 умения последователно чрез skill_chain_run и доставя пълен резултат.', builtin: true, enabled: true, runs: 0, tools: ['skills_list', 'skill_chain_run', 'skill_read', 'skill_file_write', 'skill_send_artifact', 'skill_memory_store'], scripts: [] },
           { name: 'web-research', title: 'Уеб Проучване, Търсене и Анализ', category: 'research', icon: '🔎', priority: 82, description: 'Търси в интернет без API ключ, извлича съдържание от сайтове и RSS, сравнява източници и доставя готови доклади в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_web_search', 'skill_web_fetch', 'skill_rss_news', 'skill_file_write', 'skill_send_artifact', 'sandbox_browse', 'sandbox_screenshot'], scripts: [] },
           { name: 'code-builder', title: 'Автономен Програмист (Sandbox · MAX)', category: 'coding', icon: '⚡', priority: 81, description: 'Генерира скелет на проекти, пише, редактира хирургично, тества и доставя Node.js, Python и HTML/CSS/JS приложения в /workspace.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_file_write', 'skill_file_read', 'skill_file_edit', 'skill_file_search', 'skill_send_artifact', 'sandbox_list_files', 'sandbox_exec', 'sandbox_browse', 'sandbox_screenshot'], scripts: ['scripts/project-scaffold.mjs'] },
           { name: 'finance-crypto', title: 'Валути, Крипто и Калкулатор', category: 'finance', icon: '💱', priority: 80, description: 'Проверява реални валутни курсове (BGN/EUR/USD/GBP/TRY), цени на криптовалути (BTC/ETH/SOL/TON) и конвертира суми.', builtin: true, enabled: true, runs: 0, tools: ['skill_finance_rates'], scripts: [] },
+          { name: 'smart-translator', title: 'Интелигентен Преводач (BG / EN / DE / TR)', category: 'language', icon: '🌍', priority: 80, description: 'Превежда естествено и точно текстове между български, английски, немски, турски, френски, испански и руски без API ключ.', builtin: true, enabled: true, runs: 0, tools: ['skill_translate', 'skill_file_write', 'skill_send_artifact'], scripts: [] },
           { name: 'weather-radar', title: 'Времето и Прогноза', category: 'weather', icon: '🌤', priority: 80, description: 'Взима актуално време, усещане, вятър и 3-7 дневна прогноза за всеки град в България и света без API ключ.', builtin: true, enabled: true, runs: 0, tools: ['skill_weather_forecast'], scripts: [] },
+          { name: 'math-calculator', title: 'Калкулатор, Мерки, ДДС и Кредити', category: 'productivity', icon: '🧮', priority: 79, description: 'Изчислява математически изрази безопасно, конвертира мерни единици (km/mi, kg/lb, C/F, GB/MB), смята 20% ДДС и вноски по кредит.', builtin: true, enabled: true, runs: 0, tools: ['skill_calculate'], scripts: [] },
           { name: 'memory-notes', title: 'Памет, Бележки и Задачи', category: 'memory', icon: '🧠', priority: 79, description: 'Запомня важни факти, лични предпочитания, идеи и списъци за задачи, търси ги мигновено и може да ги експортира като файл.', builtin: true, enabled: true, runs: 0, tools: ['skill_memory_store', 'skill_memory_recall', 'skill_file_write', 'skill_send_artifact'], scripts: [] },
           { name: 'reminders-scheduler', title: 'Напомняния и Автономни Рутини', category: 'automation', icon: '⏰', priority: 79, description: 'Задава еднократни и повтарящи се (recurring) напомняния или автоматични периодични умения с push известяване в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_schedule_task'], scripts: [] },
+          { name: 'daily-planner', title: 'Дневен Планер и Задачи (TODO)', category: 'productivity', icon: '📅', priority: 78, description: 'Управлява постоянен списък със задачи (TODO) с приоритети (high/medium/low), крайни срокове, отмятане и статистика за продуктивност.', builtin: true, enabled: true, runs: 0, tools: ['skill_todo_manage', 'skill_schedule_task', 'skill_memory_recall'], scripts: [] },
           { name: 'data-analyst', title: 'Анализ на Данни (CSV / JSON / Logs)', category: 'data', icon: '📊', priority: 78, description: 'Анализира CSV, JSON и текстови файлове в /workspace чрез вграден Python скрипт, изчислява статистики и праща доклад в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_file_search', 'skill_file_read', 'skill_file_write', 'skill_send_artifact'], scripts: ['scripts/analyze.py'] },
+          { name: 'network-monitor', title: 'Мрежов Радар, DNS и SSL Одит', category: 'network', icon: '📡', priority: 78, description: 'Проверява достъпността на публични сайтове, времето за отговор (ms), DNS записи (A/MX/TXT), security headers и валидността на SSL сертификати.', builtin: true, enabled: true, runs: 0, tools: ['skill_net_check', 'skill_run_script', 'skill_http_api'], scripts: ['scripts/site-audit.mjs'] },
+          { name: 'youtube-media', title: 'YouTube Инспектор и Транскрипт', category: 'media', icon: '🎬', priority: 78, description: 'Извлича заглавие, автор, продължителност, описание и субтитри/транскрипт от публични YouTube видеа и прави стегнато резюме на български.', builtin: true, enabled: true, runs: 0, tools: ['skill_youtube_info', 'skill_translate', 'skill_file_write', 'skill_send_artifact'], scripts: [] },
+          { name: 'document-studio', title: 'Студио за Документи, Таблици и Фактури', category: 'documents', icon: '📑', priority: 77, description: 'Генерира стилни HTML доклади (готови за печат/PDF), Markdown документи, Excel-съвместими UTF-8 CSV таблици и проформа фактури с 20% ДДС.', builtin: true, enabled: true, runs: 0, tools: ['skill_doc_generate', 'skill_run_script', 'skill_file_write', 'skill_send_artifact'], scripts: ['scripts/build-report.mjs'] },
           { name: 'github-assistant', title: 'GitHub Мениджър', category: 'github', icon: '🐙', priority: 77, description: 'Проверява GitHub репозиторита, последни commit-и, отворени issues/PR-и, файлове и помага за одит и работа с проекти.', builtin: true, enabled: true, runs: 0, tools: ['skill_github_inspect', 'skill_file_search', 'skill_file_read', 'sandbox_exec', 'programs_list', 'program_launch'], scripts: [] },
+          { name: 'knowledge-wiki', title: 'Енциклопедия (Wiki) и SVG Графики', category: 'research', icon: '📚', priority: 77, description: 'Прави мигновени проверени справки в Българската и Английската Уикипедия и генерира чисти SVG диаграми/графики за визуализация на данни.', builtin: true, enabled: true, runs: 0, tools: ['skill_wiki_lookup', 'skill_run_script', 'skill_send_artifact', 'skill_web_search'], scripts: ['scripts/make-svg-chart.py'] },
+          { name: 'security-vault', title: 'Пароли, Хешове, UUID и JWT Инспектор', category: 'security', icon: '🔐', priority: 77, description: 'Генерира криптографски силни пароли и UUID v4, изчислява SHA-256/SHA-512/HMAC хешове, кодира Base64/URL и декодира JWT токени офлайн.', builtin: true, enabled: true, runs: 0, tools: ['skill_crypto_util'], scripts: [] },
           { name: 'code-reviewer', title: 'Код Ревю и Одит за Сигурност', category: 'security', icon: '🛡️', priority: 76, description: 'Преглежда код в /workspace или GitHub за бъгове, XSS/SQL/Command Injection уязвимости, race conditions и предлага точни поправки.', builtin: true, enabled: true, runs: 0, tools: ['skill_file_search', 'skill_file_read', 'skill_file_edit', 'skill_github_inspect', 'sandbox_exec'], scripts: [] },
           { name: 'system-doctor', title: 'Системна Диагностика (Deep Check)', category: 'system', icon: '🩺', priority: 76, description: 'Проверява здравето на J.A.R.V.I.S., CPU/RAM/диск, процеси, X11/noVNC, активни умения и рутини чрез одит + вграден скрипт.', builtin: true, enabled: true, runs: 0, tools: ['skill_system_audit', 'skill_run_script', 'sandbox_exec', 'skills_list'], scripts: ['scripts/deep-check.sh'] },
           { name: 'news-briefing', title: 'Новини и Сутрешен Брифинг', category: 'research', icon: '📰', priority: 75, description: 'Събира живи заглавия от RSS/Atom емисии (BG, Tech, AI, Crypto, GitHub), комбинира ги с времето и задачите ти.', builtin: true, enabled: true, runs: 0, tools: ['skill_rss_news', 'skill_web_search', 'skill_weather_forecast', 'skill_memory_recall', 'skill_schedule_task'], scripts: [] },
@@ -1797,7 +1815,7 @@
         const valEl = document.getElementById('valSkills');
         if (valEl) valEl.textContent = `${enabledCount}/${all.length}`;
         const sumEl = document.getElementById('skillsSummaryLabel');
-        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 21} tools`;
+        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 29} tools`;
 
         const filterCat = (document.getElementById('skillCategoryFilter')?.value || '').trim().toLowerCase();
         const searchQ = (document.getElementById('skillSearchInput')?.value || '').trim().toLowerCase();
@@ -2124,7 +2142,9 @@
             'weather-radar',
             'finance-crypto',
             'news-briefing',
-            'workspace-organizer'
+            'workspace-organizer',
+            'daily-planner',
+            'security-vault'
           ]);
           if (instantSkills.has(name)) {
             banner.textContent = `Running skill "${name}"...`;
