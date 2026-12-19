@@ -1016,11 +1016,12 @@
         <!-- Tab 2: Modular J.A.R.V.I.S. Skills Engine -->
         <div id="tab-skills" class="tab-pane" role="tabpanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 29 tools</span>)</p>
+            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 35 tools</span>)</p>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <input id="skillSearchInput" class="input" type="search" placeholder="Search skills..." style="padding:5px 8px;font-size:0.75rem;width:130px;flex:0;" />
               <select id="skillCategoryFilter" class="input" style="padding:5px 8px;font-size:0.75rem;flex:0;">
                 <option value="">All Categories</option>
+                <option value="antigravity">antigravity</option>
                 <option value="automation">automation</option>
                 <option value="research">research</option>
                 <option value="coding">coding</option>
@@ -1053,6 +1054,7 @@
             <input id="skillNameInput" class="input mono" type="text" placeholder="slug (e.g. daily-brief)" required />
             <select id="skillCatInput" class="input">
               <option value="general">general</option>
+              <option value="antigravity">antigravity</option>
               <option value="automation">automation</option>
               <option value="research">research</option>
               <option value="coding">coding</option>
@@ -1182,7 +1184,7 @@
         beams: [],
         events: [],
         skills: [],
-        toolsCount: 29,
+        toolsCount: 35,
         selectedBotId: 'jarvis',
         sandbox: null,
         screenMode: 'shot',
@@ -1574,10 +1576,16 @@
       };
 
       const FALLBACK_SKILLS = {
-        total: 24,
-        enabledCount: 24,
-        toolsCount: 29,
+        total: 30,
+        enabledCount: 30,
+        toolsCount: 35,
         skills: [
+          { name: 'antigravity-autopilot', title: 'Antigravity PRO Автопилот (CLI + 2.0 Hub)', category: 'antigravity', icon: '🚀', priority: 92, description: 'Управлява Google Antigravity като PRO — превключва проекти, избира CLI или 2.0 Hub режим, задава оптимален модел/effort и пуска мисии с верификация.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_status', 'skill_agy_project', 'skill_agy_config', 'skill_agy_dispatch', 'skill_agy_hub_control', 'skill_agy_sessions'], scripts: [] },
+          { name: 'antigravity-hub-operator', title: 'Antigravity 2.0 Hub Оператор (Жив UI & Одобрения)', category: 'antigravity', icon: '🪟', priority: 90, description: 'Инспектира живия прозорец на Antigravity 2.0 Hub, следи активните табове и одобрява или отказва синия бутон Proceed / Allow once детерминистично.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_hub_control', 'skill_agy_status', 'skill_agy_dispatch', 'sandbox_screenshot'], scripts: [] },
+          { name: 'antigravity-mission-planner', title: 'Antigravity Mission Planner (/plan, /goal, /teamwork)', category: 'antigravity', icon: '🗺️', priority: 88, description: 'Проектира PRO мисии за Antigravity с prompt-architect скрипта — избира оптимален slash режим (/plan, /goal, /teamwork, /grill-me), модел и стартира задачата.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_agy_project', 'skill_agy_config', 'skill_agy_dispatch', 'skill_agy_status'], scripts: ['scripts/prompt-architect.mjs'] },
+          { name: 'antigravity-model-strategist', title: 'Antigravity Модели, Effort и Квота Оптимизатор', category: 'antigravity', icon: '🧠', priority: 88, description: 'Избира оптималния Antigravity модел (Neon, Carbon, Hydrogen, Orchestrator, Claude Opus/Sonnet) и effort ниво според задачата и наличната квота.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_status', 'skill_agy_config'], scripts: [] },
+          { name: 'antigravity-session-doctor', title: 'Antigravity Session Doctor & Brain Артефакти', category: 'antigravity', icon: '🩺', priority: 87, description: 'Управлява Antigravity сесии, чете conversation transcripts и brain артефакти, компактира раздути сесии, чисти контекста и спасява забили задачи.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_sessions', 'skill_agy_status', 'skill_agy_hub_control', 'skill_agy_project', 'skill_send_artifact'], scripts: [] },
+          { name: 'antigravity-customization-smith', title: 'Antigravity Customization Smith (Skills, Rules, AGENTS.md)', category: 'antigravity', icon: '🛠️', priority: 86, description: 'Одитира и създава Antigravity кустомизации — AGENTS.md, SKILL.md умения с YAML frontmatter, .agents/rules правила и MCP конфигурации.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_create', 'skills_list', 'skill_file_read', 'skill_file_write', 'skill_file_search', 'skill_agy_status'], scripts: ['scripts/audit-agy-setup.mjs'] },
           { name: 'mission-orchestrator', title: 'Мулти-Умение Автопилот (Chaining)', category: 'automation', icon: '🔗', priority: 85, description: 'Разбива сложни многостъпкови задачи на фази, комбинира 2-3 умения последователно чрез skill_chain_run и доставя пълен резултат.', builtin: true, enabled: true, runs: 0, tools: ['skills_list', 'skill_chain_run', 'skill_read', 'skill_file_write', 'skill_send_artifact', 'skill_memory_store'], scripts: [] },
           { name: 'web-research', title: 'Уеб Проучване, Търсене и Анализ', category: 'research', icon: '🔎', priority: 82, description: 'Търси в интернет без API ключ, извлича съдържание от сайтове и RSS, сравнява източници и доставя готови доклади в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_web_search', 'skill_web_fetch', 'skill_rss_news', 'skill_file_write', 'skill_send_artifact', 'sandbox_browse', 'sandbox_screenshot'], scripts: [] },
           { name: 'code-builder', title: 'Автономен Програмист (Sandbox · MAX)', category: 'coding', icon: '⚡', priority: 81, description: 'Генерира скелет на проекти, пише, редактира хирургично, тества и доставя Node.js, Python и HTML/CSS/JS приложения в /workspace.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_file_write', 'skill_file_read', 'skill_file_edit', 'skill_file_search', 'skill_send_artifact', 'sandbox_list_files', 'sandbox_exec', 'sandbox_browse', 'sandbox_screenshot'], scripts: ['scripts/project-scaffold.mjs'] },
@@ -1815,7 +1823,7 @@
         const valEl = document.getElementById('valSkills');
         if (valEl) valEl.textContent = `${enabledCount}/${all.length}`;
         const sumEl = document.getElementById('skillsSummaryLabel');
-        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 29} tools`;
+        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 35} tools`;
 
         const filterCat = (document.getElementById('skillCategoryFilter')?.value || '').trim().toLowerCase();
         const searchQ = (document.getElementById('skillSearchInput')?.value || '').trim().toLowerCase();
@@ -2136,6 +2144,10 @@
             return;
           }
           const instantSkills = new Set([
+            'antigravity-autopilot',
+            'antigravity-hub-operator',
+            'antigravity-model-strategist',
+            'antigravity-session-doctor',
             'system-doctor',
             'memory-notes',
             'reminders-scheduler',
