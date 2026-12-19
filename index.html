@@ -944,7 +944,7 @@
               id="commandInput"
               class="input"
               type="text"
-              placeholder="Command J.A.R.V.I.S. (e.g. /skill system-doctor, open github.com, or sh ls -la)..."
+              placeholder="Command J.A.R.V.I.S. (e.g. /brief, /weather София, /rates 100 EUR BGN, /skill system-doctor, or sh ls -la)..."
               autocomplete="off"
             />
             <button id="btnDispatch" class="btn primary" type="submit">Dispatch</button>
@@ -1016,17 +1016,24 @@
         <!-- Tab 2: Modular J.A.R.V.I.S. Skills Engine -->
         <div id="tab-skills" class="tab-pane" role="tabpanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <p class="section-label">Modular SKILL.md Engine (<span id="skillsSummaryLabel">0 active</span>)</p>
-            <div style="display:flex;gap:6px;align-items:center;">
+            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 21 tools</span>)</p>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input id="skillSearchInput" class="input" type="search" placeholder="Search skills..." style="padding:5px 8px;font-size:0.75rem;width:130px;flex:0;" />
               <select id="skillCategoryFilter" class="input" style="padding:5px 8px;font-size:0.75rem;flex:0;">
                 <option value="">All Categories</option>
-                <option value="research">research</option>
-                <option value="memory">memory</option>
-                <option value="github">github</option>
-                <option value="coding">coding</option>
-                <option value="browser">browser</option>
-                <option value="system">system</option>
                 <option value="automation">automation</option>
+                <option value="research">research</option>
+                <option value="coding">coding</option>
+                <option value="weather">weather</option>
+                <option value="finance">finance</option>
+                <option value="memory">memory</option>
+                <option value="data">data</option>
+                <option value="github">github</option>
+                <option value="security">security</option>
+                <option value="system">system</option>
+                <option value="files">files</option>
+                <option value="browser">browser</option>
+                <option value="content">content</option>
                 <option value="meta">meta</option>
                 <option value="general">general</option>
               </select>
@@ -1041,13 +1048,19 @@
             <input id="skillNameInput" class="input mono" type="text" placeholder="slug (e.g. daily-brief)" required />
             <select id="skillCatInput" class="input">
               <option value="general">general</option>
-              <option value="research">research</option>
-              <option value="memory">memory</option>
-              <option value="coding">coding</option>
-              <option value="github">github</option>
-              <option value="browser">browser</option>
-              <option value="system">system</option>
               <option value="automation">automation</option>
+              <option value="research">research</option>
+              <option value="coding">coding</option>
+              <option value="weather">weather</option>
+              <option value="finance">finance</option>
+              <option value="memory">memory</option>
+              <option value="data">data</option>
+              <option value="github">github</option>
+              <option value="security">security</option>
+              <option value="system">system</option>
+              <option value="files">files</option>
+              <option value="browser">browser</option>
+              <option value="content">content</option>
               <option value="meta">meta</option>
             </select>
             <input id="skillTitleInput" class="input full" type="text" placeholder="Display title (e.g. Сутрешен брифинг)" required />
@@ -1159,6 +1172,7 @@
         beams: [],
         events: [],
         skills: [],
+        toolsCount: 21,
         selectedBotId: 'jarvis',
         sandbox: null,
         screenMode: 'shot',
@@ -1550,17 +1564,26 @@
       };
 
       const FALLBACK_SKILLS = {
-        total: 8,
-        enabledCount: 8,
+        total: 16,
+        enabledCount: 16,
+        toolsCount: 21,
         skills: [
-          { name: 'web-research', title: 'Уеб Проучване и Анализ', category: 'research', icon: '🔎', description: 'Извлича съдържание от сайтове и прави структурирани доклади на български.', builtin: true, enabled: true, runs: 0, tools: ['skill_web_fetch', 'skill_file_write'] },
-          { name: 'memory-notes', title: 'Памет, Бележки и Задачи', category: 'memory', icon: '🧠', description: 'Запомня и извлича важни факти, идеи, предпочитания и списъци за задачи.', builtin: true, enabled: true, runs: 0, tools: ['skill_memory_store', 'skill_memory_recall'] },
-          { name: 'github-assistant', title: 'GitHub Мениджър', category: 'github', icon: '🐙', description: 'Проверява GitHub репозиторита, commit-и, issues/PR-и и структура на файлове.', builtin: true, enabled: true, runs: 0, tools: ['skill_github_inspect', 'sandbox_exec'] },
-          { name: 'code-builder', title: 'Автономен Програмист (Sandbox)', category: 'coding', icon: '⚡', description: 'Пише, изпълнява и тества Node.js, Python и HTML проекти в изолирания /workspace.', builtin: true, enabled: true, runs: 0, tools: ['skill_file_write', 'sandbox_exec'] },
-          { name: 'browser-navigator', title: 'Виртуален Браузър и Снимки', category: 'browser', icon: '🌐', description: 'Управлява изолирания Chromium браузър и заснема живи скрийншоти.', builtin: true, enabled: true, runs: 0, tools: ['sandbox_browse', 'sandbox_screenshot'] },
-          { name: 'system-doctor', title: 'Системна Диагностика', category: 'system', icon: '🩺', description: 'Проверява RAM, CPU, виртуалния лаптоп, файловете и активните умения.', builtin: true, enabled: true, runs: 0, tools: ['skill_system_audit'] },
-          { name: 'reminders-scheduler', title: 'Напомняния и Планировчик', category: 'automation', icon: '⏰', description: 'Планира автоматични напомняния с push известяване в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_schedule_task'] },
-          { name: 'skill-architect', title: 'Създател на Умения (Meta-Skill)', category: 'meta', icon: '🧩', description: 'Позволява на J.A.R.V.I.S. сам да проектира и запазва нови SKILL.md умения.', builtin: true, enabled: true, runs: 0, tools: ['skills_list', 'skill_create'] }
+          { name: 'mission-orchestrator', title: 'Мулти-Умение Автопилот (Chaining)', category: 'automation', icon: '🔗', priority: 85, description: 'Разбива сложни многостъпкови задачи на фази, комбинира 2-3 умения последователно чрез skill_chain_run и доставя пълен резултат.', builtin: true, enabled: true, runs: 0, tools: ['skills_list', 'skill_chain_run', 'skill_read', 'skill_file_write', 'skill_send_artifact', 'skill_memory_store'], scripts: [] },
+          { name: 'web-research', title: 'Уеб Проучване, Търсене и Анализ', category: 'research', icon: '🔎', priority: 82, description: 'Търси в интернет без API ключ, извлича съдържание от сайтове и RSS, сравнява източници и доставя готови доклади в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_web_search', 'skill_web_fetch', 'skill_rss_news', 'skill_file_write', 'skill_send_artifact', 'sandbox_browse', 'sandbox_screenshot'], scripts: [] },
+          { name: 'code-builder', title: 'Автономен Програмист (Sandbox · MAX)', category: 'coding', icon: '⚡', priority: 81, description: 'Генерира скелет на проекти, пише, редактира хирургично, тества и доставя Node.js, Python и HTML/CSS/JS приложения в /workspace.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_file_write', 'skill_file_read', 'skill_file_edit', 'skill_file_search', 'skill_send_artifact', 'sandbox_list_files', 'sandbox_exec', 'sandbox_browse', 'sandbox_screenshot'], scripts: ['scripts/project-scaffold.mjs'] },
+          { name: 'finance-crypto', title: 'Валути, Крипто и Калкулатор', category: 'finance', icon: '💱', priority: 80, description: 'Проверява реални валутни курсове (BGN/EUR/USD/GBP/TRY), цени на криптовалути (BTC/ETH/SOL/TON) и конвертира суми.', builtin: true, enabled: true, runs: 0, tools: ['skill_finance_rates'], scripts: [] },
+          { name: 'weather-radar', title: 'Времето и Прогноза', category: 'weather', icon: '🌤', priority: 80, description: 'Взима актуално време, усещане, вятър и 3-7 дневна прогноза за всеки град в България и света без API ключ.', builtin: true, enabled: true, runs: 0, tools: ['skill_weather_forecast'], scripts: [] },
+          { name: 'memory-notes', title: 'Памет, Бележки и Задачи', category: 'memory', icon: '🧠', priority: 79, description: 'Запомня важни факти, лични предпочитания, идеи и списъци за задачи, търси ги мигновено и може да ги експортира като файл.', builtin: true, enabled: true, runs: 0, tools: ['skill_memory_store', 'skill_memory_recall', 'skill_file_write', 'skill_send_artifact'], scripts: [] },
+          { name: 'reminders-scheduler', title: 'Напомняния и Автономни Рутини', category: 'automation', icon: '⏰', priority: 79, description: 'Задава еднократни и повтарящи се (recurring) напомняния или автоматични периодични умения с push известяване в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_schedule_task'], scripts: [] },
+          { name: 'data-analyst', title: 'Анализ на Данни (CSV / JSON / Logs)', category: 'data', icon: '📊', priority: 78, description: 'Анализира CSV, JSON и текстови файлове в /workspace чрез вграден Python скрипт, изчислява статистики и праща доклад в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_file_search', 'skill_file_read', 'skill_file_write', 'skill_send_artifact'], scripts: ['scripts/analyze.py'] },
+          { name: 'github-assistant', title: 'GitHub Мениджър', category: 'github', icon: '🐙', priority: 77, description: 'Проверява GitHub репозиторита, последни commit-и, отворени issues/PR-и, файлове и помага за одит и работа с проекти.', builtin: true, enabled: true, runs: 0, tools: ['skill_github_inspect', 'skill_file_search', 'skill_file_read', 'sandbox_exec', 'programs_list', 'program_launch'], scripts: [] },
+          { name: 'code-reviewer', title: 'Код Ревю и Одит за Сигурност', category: 'security', icon: '🛡️', priority: 76, description: 'Преглежда код в /workspace или GitHub за бъгове, XSS/SQL/Command Injection уязвимости, race conditions и предлага точни поправки.', builtin: true, enabled: true, runs: 0, tools: ['skill_file_search', 'skill_file_read', 'skill_file_edit', 'skill_github_inspect', 'sandbox_exec'], scripts: [] },
+          { name: 'system-doctor', title: 'Системна Диагностика (Deep Check)', category: 'system', icon: '🩺', priority: 76, description: 'Проверява здравето на J.A.R.V.I.S., CPU/RAM/диск, процеси, X11/noVNC, активни умения и рутини чрез одит + вграден скрипт.', builtin: true, enabled: true, runs: 0, tools: ['skill_system_audit', 'skill_run_script', 'sandbox_exec', 'skills_list'], scripts: ['scripts/deep-check.sh'] },
+          { name: 'news-briefing', title: 'Новини и Сутрешен Брифинг', category: 'research', icon: '📰', priority: 75, description: 'Събира живи заглавия от RSS/Atom емисии (BG, Tech, AI, Crypto, GitHub), комбинира ги с времето и задачите ти.', builtin: true, enabled: true, runs: 0, tools: ['skill_rss_news', 'skill_web_search', 'skill_weather_forecast', 'skill_memory_recall', 'skill_schedule_task'], scripts: [] },
+          { name: 'skill-architect', title: 'Създател на Умения (Meta-Skill · MAX)', category: 'meta', icon: '🧩', priority: 75, description: 'Позволява на J.A.R.V.I.S. сам да проектира, валидира, вгражда и тества нови постоянни потребителски умения (SKILL.md).', builtin: true, enabled: true, runs: 0, tools: ['skills_list', 'skill_read', 'skill_create', 'skill_http_api'], scripts: [] },
+          { name: 'workspace-organizer', title: 'Файлов Мениджър и Доставка в Telegram', category: 'files', icon: '📁', priority: 74, description: 'Търси файлове и текст в /workspace, редактира, организира, архивира и изпраща файлове директно като документи в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['sandbox_list_files', 'skill_file_search', 'skill_file_read', 'skill_file_write', 'skill_file_edit', 'skill_send_artifact', 'sandbox_exec'], scripts: [] },
+          { name: 'browser-navigator', title: 'Виртуален Браузър и Снимки', category: 'browser', icon: '🌐', priority: 73, description: 'Управлява изолирания Chromium на виртуалния лаптоп, търси и отваря сайтове, клика/пише по екрана и праща живи снимки.', builtin: true, enabled: true, runs: 0, tools: ['sandbox_browse', 'sandbox_input', 'sandbox_screenshot', 'skill_web_search', 'skill_web_fetch'], scripts: [] },
+          { name: 'content-studio', title: 'БГ Копирайтър, Имейли и Преводач', category: 'content', icon: '✍️', priority: 72, description: 'Пише професионални имейли, описания на продукти, постове за социални мрежи и превежда точно между BG, EN, DE и TR.', builtin: true, enabled: true, runs: 0, tools: ['skill_file_write', 'skill_send_artifact', 'skill_memory_recall'], scripts: [] }
         ]
       };
 
@@ -1767,14 +1790,23 @@
         const listEl = document.getElementById('skillList');
         const all = skillsPayload?.skills || [];
         state.skills = all;
+        if (typeof skillsPayload?.toolsCount === 'number') {
+          state.toolsCount = skillsPayload.toolsCount;
+        }
         const enabledCount = skillsPayload?.enabledCount ?? all.filter((s) => s.enabled).length;
         const valEl = document.getElementById('valSkills');
         if (valEl) valEl.textContent = `${enabledCount}/${all.length}`;
         const sumEl = document.getElementById('skillsSummaryLabel');
-        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active`;
+        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 21} tools`;
 
         const filterCat = (document.getElementById('skillCategoryFilter')?.value || '').trim().toLowerCase();
-        const visible = filterCat ? all.filter((s) => s.category === filterCat) : all;
+        const searchQ = (document.getElementById('skillSearchInput')?.value || '').trim().toLowerCase();
+        const visible = all.filter((s) => {
+          if (filterCat && s.category !== filterCat) return false;
+          if (!searchQ) return true;
+          const hay = `${s.name} ${s.title} ${s.description} ${s.category} ${(s.tools || []).join(' ')}`.toLowerCase();
+          return hay.includes(searchQ);
+        });
 
         if (!visible.length) {
           listEl.innerHTML = '<div class="feed-row" style="color:var(--text-soft);">No skills match this filter. Create a custom skill below.</div>';
@@ -1786,6 +1818,9 @@
             const statusTag = s.enabled
               ? `<span class="type-tag skill">${escapeHtml(s.category)}</span>`
               : `<span class="type-tag off">disabled</span>`;
+            const scriptTag = s.scripts?.length
+              ? `<span class="type-tag web" title="${escapeHtml(s.scripts.join(', '))}">📜 ${s.scripts.length}</span>`
+              : '';
             const srcTag = s.builtin ? '' : '<span class="type-tag agy">custom</span>';
             const delBtn = s.builtin
               ? ''
@@ -1797,6 +1832,7 @@
                     <div class="program-name">
                       <span>${escapeHtml(s.icon || '🧩')} ${escapeHtml(s.title)}</span>
                       ${statusTag}
+                      ${scriptTag}
                       ${srcTag}
                     </div>
                     <div class="skill-desc">${escapeHtml(s.description)}</div>
@@ -1807,6 +1843,7 @@
                   <div style="display:flex;gap:5px;flex-wrap:wrap;">
                     <button class="btn sm primary" type="button" data-skill-run="${escapeHtml(s.name)}">Run</button>
                     <button class="btn sm" type="button" data-skill-inspect="${escapeHtml(s.name)}">Inspect</button>
+                    <button class="btn sm" type="button" data-skill-export="${escapeHtml(s.name)}">Export</button>
                     <button class="btn sm" type="button" data-skill-toggle="${escapeHtml(s.name)}" data-enabled="${s.enabled ? '1' : '0'}">${s.enabled ? 'Off' : 'On'}</button>
                     ${delBtn}
                   </div>
@@ -2052,18 +2089,22 @@
       });
 
       // Skills Engine actions
-      document.getElementById('btnRefreshSkills')?.addEventListener('click', loadStateAndPrograms);
-      document.getElementById('skillCategoryFilter')?.addEventListener('change', () => {
+      function rerenderSkillsFromState() {
         renderSkills({
           skills: state.skills,
           total: state.skills.length,
-          enabledCount: state.skills.filter((s) => s.enabled).length
+          enabledCount: state.skills.filter((s) => s.enabled).length,
+          toolsCount: state.toolsCount
         });
-      });
+      }
+      document.getElementById('btnRefreshSkills')?.addEventListener('click', loadStateAndPrograms);
+      document.getElementById('skillCategoryFilter')?.addEventListener('change', rerenderSkillsFromState);
+      document.getElementById('skillSearchInput')?.addEventListener('input', rerenderSkillsFromState);
 
       document.getElementById('skillList')?.addEventListener('click', async (ev) => {
         const runBtn = ev.target.closest('[data-skill-run]');
         const inspectBtn = ev.target.closest('[data-skill-inspect]');
+        const exportBtn = ev.target.closest('[data-skill-export]');
         const toggleBtn = ev.target.closest('[data-skill-toggle]');
         const delBtn = ev.target.closest('[data-skill-delete]');
         const banner = document.getElementById('replyBanner');
@@ -2076,7 +2117,15 @@
             banner.classList.add('visible');
             return;
           }
-          const instantSkills = new Set(['system-doctor', 'memory-notes', 'reminders-scheduler']);
+          const instantSkills = new Set([
+            'system-doctor',
+            'memory-notes',
+            'reminders-scheduler',
+            'weather-radar',
+            'finance-crypto',
+            'news-briefing',
+            'workspace-organizer'
+          ]);
           if (instantSkills.has(name)) {
             banner.textContent = `Running skill "${name}"...`;
             banner.classList.add('visible');
@@ -2112,19 +2161,50 @@
           }
           if (isStaticGithubPages()) {
             const sk = state.skills.find((s) => s.name === name);
-            box.textContent = `# ${sk?.title || name}\nTools: ${(sk?.tools || []).join(', ')}\n\n${sk?.description || ''}\n\n(Connect a live J.A.R.V.I.S. backend to view & edit full SKILL.md instructions.)`;
+            const scriptsMeta = sk?.scripts?.length ? `\nScripts: ${sk.scripts.join(', ')}` : '';
+            box.textContent = `# ${sk?.title || name}\nPriority: ${sk?.priority ?? 50}\nTools: ${(sk?.tools || []).join(', ')}${scriptsMeta}\n\n${sk?.description || ''}\n\n(Connect a live J.A.R.V.I.S. backend to view & edit full SKILL.md instructions.)`;
             box.classList.add('open');
             return;
           }
           try {
             const data = await fetchJson(`/api/jarvis/skills/${encodeURIComponent(name)}`);
             const sk = data.skill || {};
-            const meta = `Triggers: ${(sk.triggers || []).join(', ') || '-'}\nTools: ${(sk.tools || []).join(', ') || '-'}\n\n`;
+            const scriptsMeta = sk.scripts?.length ? `Scripts: ${sk.scripts.join(', ')}\n` : '';
+            const meta = `Priority: ${sk.priority ?? 50}\nTriggers: ${(sk.triggers || []).join(', ') || '-'}\nTools: ${(sk.tools || []).join(', ') || '-'}\n${scriptsMeta}\n`;
             box.textContent = meta + (sk.instructions || '(empty)');
             box.classList.add('open');
           } catch (err) {
             box.textContent = `Error: ${err.message}`;
             box.classList.add('open');
+          }
+          return;
+        }
+
+        if (exportBtn) {
+          const name = exportBtn.dataset.skillExport;
+          if (isStaticGithubPages()) {
+            banner.textContent = `Connect a live J.A.R.V.I.S. backend to export "${name}.SKILL.md".`;
+            banner.classList.add('visible');
+            return;
+          }
+          try {
+            const res = await fetch(apiUrl(`/api/jarvis/skills/${encodeURIComponent(name)}/export`));
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const md = await res.text();
+            const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+            const dlUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = dlUrl;
+            a.download = `${name}.SKILL.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(dlUrl);
+            banner.textContent = `Exported ${name}.SKILL.md`;
+            banner.classList.add('visible');
+          } catch (err) {
+            banner.textContent = `Export error: ${err.message}`;
+            banner.classList.add('visible');
           }
           return;
         }
@@ -2135,7 +2215,7 @@
           if (isStaticGithubPages()) {
             const sk = state.skills.find((s) => s.name === name);
             if (sk) sk.enabled = nextEnabled;
-            renderSkills({ skills: state.skills });
+            rerenderSkillsFromState();
             return;
           }
           try {
