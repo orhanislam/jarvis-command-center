@@ -944,7 +944,7 @@
               id="commandInput"
               class="input"
               type="text"
-              placeholder="Command J.A.R.V.I.S. (e.g. /brief, /todo add ..., /calc vat 120, /tr en Здравей, /ping github.com, /wiki Node.js)..."
+              placeholder="Command J.A.R.V.I.S. (e.g. /agypro auto ..., /agyplay bugfix-tdd ..., /agycheck, /brief, /weather, /calc vat 120)..."
               autocomplete="off"
             />
             <button id="btnDispatch" class="btn primary" type="submit">Dispatch</button>
@@ -964,10 +964,11 @@
         </div>
       </section>
 
-      <!-- Right: Virtual Laptop / Skills / Program Hub / Live Feed -->
+      <!-- Right: Virtual Laptop / Antigravity PRO / Skills / Program Hub / Live Feed -->
       <aside class="panel" aria-label="Operations panel">
         <div class="tab-bar" role="tablist">
           <button class="tab-btn active" role="tab" aria-selected="true" data-tab="laptop">Virtual Laptop</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="antigravity">Antigravity PRO</button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="skills">Skills</button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="programs">Programs</button>
           <button class="tab-btn" role="tab" aria-selected="false" data-tab="feed">Activity</button>
@@ -1013,10 +1014,87 @@
           </div>
         </div>
 
+        <!-- Tab 1b: Antigravity PRO Cockpit -->
+        <div id="tab-antigravity" class="tab-pane" role="tabpanel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <p class="section-label">Antigravity PRO Cockpit (<span id="agyCockpitBadge">CLI · Ready</span>)</p>
+            <button id="btnSyncAgy" class="btn sm" type="button">Sync Live</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+            <select id="agyPlaneSelect" class="input" title="Control Plane">
+              <option value="cli">⚡ Plane: CLI (Warm)</option>
+              <option value="hub">🪟 Plane: Hub 2.0 UI</option>
+            </select>
+            <select id="agyProjectSelect" class="input" title="Active Project">
+              <option value="">📂 Project: Default</option>
+            </select>
+            <select id="agyModelSelect" class="input" title="Model">
+              <option value="gemini-4-carbon-high">🤖 Carbon High</option>
+              <option value="gemini-4-neon-xhigh">🧠 Neon XHigh</option>
+              <option value="gemini-4-hydrogen-high">⚡ Hydrogen High</option>
+              <option value="gemini-pro-orchestrator-neon">🎼 Orchestrator</option>
+              <option value="opus">💎 Claude Opus</option>
+              <option value="sonnet">✨ Claude Sonnet</option>
+            </select>
+            <div style="display:flex;gap:6px;">
+              <select id="agyEffortSelect" class="input" title="Thinking Effort" style="flex:1;">
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high" selected>high</option>
+                <option value="xhigh">xhigh</option>
+                <option value="max">max</option>
+              </select>
+              <button id="btnApplyAgyConfig" class="btn sm primary" type="button">Apply</button>
+            </div>
+          </div>
+
+          <div class="quick-bar" style="flex-wrap:wrap;">
+            <button class="btn sm" type="button" data-agy-act="approve">✅ Approve</button>
+            <button class="btn sm" type="button" data-agy-act="reject">❌ Reject</button>
+            <button class="btn sm" type="button" data-agy-act="cancel">⏹ Cancel</button>
+            <button class="btn sm" type="button" data-agy-act="prewarm">🔥 Prewarm</button>
+            <button class="btn sm" type="button" data-agy-act="compact">🗜 Compact</button>
+            <button class="btn sm" type="button" data-agy-act="git_guard">🛡️ Git Guard</button>
+            <button class="btn sm" type="button" data-agy-act="artifacts">💎 Vault</button>
+            <button class="btn sm" type="button" data-agy-act="sessions">🩺 Sessions</button>
+          </div>
+
+          <form id="agyDispatchForm" class="add-program-form" style="margin-top:4px;">
+            <p class="section-label full">PRO Mission &amp; Multi-Phase Playbook Launcher</p>
+            <select id="agySlashSelect" class="input">
+              <option value="auto">🧭 Smart Auto-Route</option>
+              <option value="">⚡ Direct</option>
+              <option value="plan">🗺 /plan</option>
+              <option value="goal">🎯 /goal</option>
+              <option value="teamwork">🤝 /teamwork</option>
+              <option value="grill-me">🎤 /grill-me</option>
+            </select>
+            <select id="agyPlaybookSelect" class="input">
+              <option value="">Single Turn (No Playbook)</option>
+              <option value="bugfix-tdd">🎼 Playbook: bugfix-tdd</option>
+              <option value="feature-ship">🎼 Playbook: feature-ship</option>
+              <option value="security-harden">🎼 Playbook: security-harden</option>
+              <option value="pr-review-fix">🎼 Playbook: pr-review-fix</option>
+              <option value="overnight-goal">🎼 Playbook: overnight-goal</option>
+              <option value="refactor-safe">🎼 Playbook: refactor-safe</option>
+              <option value="repo-bootstrap">🎼 Playbook: repo-bootstrap</option>
+            </select>
+            <input id="agyPromptInput" class="input full" type="text" placeholder="Describe engineering mission or playbook goal..." />
+            <button id="btnAgyRoute" class="btn" type="button">🧭 Preview Route / Plan</button>
+            <button id="btnAgyDispatch" class="btn primary" type="submit">🚀 Execute in Antigravity</button>
+          </form>
+
+          <div class="shell-box">
+            <p class="section-label">Antigravity Live Telemetry &amp; Output</p>
+            <pre id="agyCockpitOutput" class="shell-output">Ready. Click "Sync Live", "Git Guard", "Vault", or launch a PRO mission / playbook.</pre>
+          </div>
+        </div>
+
         <!-- Tab 2: Modular J.A.R.V.I.S. Skills Engine -->
         <div id="tab-skills" class="tab-pane" role="tabpanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 35 tools</span>)</p>
+            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 39 tools</span>)</p>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <input id="skillSearchInput" class="input" type="search" placeholder="Search skills..." style="padding:5px 8px;font-size:0.75rem;width:130px;flex:0;" />
               <select id="skillCategoryFilter" class="input" style="padding:5px 8px;font-size:0.75rem;flex:0;">
@@ -1184,7 +1262,7 @@
         beams: [],
         events: [],
         skills: [],
-        toolsCount: 35,
+        toolsCount: 39,
         selectedBotId: 'jarvis',
         sandbox: null,
         screenMode: 'shot',
@@ -1576,15 +1654,18 @@
       };
 
       const FALLBACK_SKILLS = {
-        total: 30,
-        enabledCount: 30,
-        toolsCount: 35,
+        total: 33,
+        enabledCount: 33,
+        toolsCount: 39,
         skills: [
           { name: 'antigravity-autopilot', title: 'Antigravity PRO Автопилот (CLI + 2.0 Hub)', category: 'antigravity', icon: '🚀', priority: 92, description: 'Управлява Google Antigravity като PRO — превключва проекти, избира CLI или 2.0 Hub режим, задава оптимален модел/effort и пуска мисии с верификация.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_status', 'skill_agy_project', 'skill_agy_config', 'skill_agy_dispatch', 'skill_agy_hub_control', 'skill_agy_sessions'], scripts: [] },
+          { name: 'antigravity-pipeline-master', title: 'Antigravity Multi-Phase Playbooks & Auto-Router', category: 'antigravity', icon: '🎼', priority: 91, description: 'Проектира и изпълнява многофазни Antigravity PRO playbooks (bugfix-tdd, feature-ship, security-harden, pr-review-fix, overnight-goal, refactor-safe) с автоматично превключване на модели по фаза.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_auto_route', 'skill_agy_playbook', 'skill_run_script', 'skill_agy_status', 'skill_agy_dispatch'], scripts: ['scripts/playbook-builder.mjs'] },
           { name: 'antigravity-hub-operator', title: 'Antigravity 2.0 Hub Оператор (Жив UI & Одобрения)', category: 'antigravity', icon: '🪟', priority: 90, description: 'Инспектира живия прозорец на Antigravity 2.0 Hub, следи активните табове и одобрява или отказва синия бутон Proceed / Allow once детерминистично.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_hub_control', 'skill_agy_status', 'skill_agy_dispatch', 'sandbox_screenshot'], scripts: [] },
+          { name: 'antigravity-git-guardian', title: 'Antigravity Git Guardian (Pre-Flight & Ship Gate)', category: 'antigravity', icon: '🛡️', priority: 89, description: 'Извършва pre-flight и post-flight Git одит преди commit/push — открива изтекли тайни (.env/ключове), lockfile шум, рискови промени в diff и изчислява Ship-Readiness Score (0-100).', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_git_guard', 'skill_run_script', 'skill_agy_status', 'skill_github_inspect'], scripts: ['scripts/diff-risk-scan.mjs'] },
           { name: 'antigravity-mission-planner', title: 'Antigravity Mission Planner (/plan, /goal, /teamwork)', category: 'antigravity', icon: '🗺️', priority: 88, description: 'Проектира PRO мисии за Antigravity с prompt-architect скрипта — избира оптимален slash режим (/plan, /goal, /teamwork, /grill-me), модел и стартира задачата.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_agy_project', 'skill_agy_config', 'skill_agy_dispatch', 'skill_agy_status'], scripts: ['scripts/prompt-architect.mjs'] },
           { name: 'antigravity-model-strategist', title: 'Antigravity Модели, Effort и Квота Оптимизатор', category: 'antigravity', icon: '🧠', priority: 88, description: 'Избира оптималния Antigravity модел (Neon, Carbon, Hydrogen, Orchestrator, Claude Opus/Sonnet) и effort ниво според задачата и наличната квота.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_status', 'skill_agy_config'], scripts: [] },
           { name: 'antigravity-session-doctor', title: 'Antigravity Session Doctor & Brain Артефакти', category: 'antigravity', icon: '🩺', priority: 87, description: 'Управлява Antigravity сесии, чете conversation transcripts и brain артефакти, компактира раздути сесии, чисти контекста и спасява забили задачи.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_sessions', 'skill_agy_status', 'skill_agy_hub_control', 'skill_agy_project', 'skill_send_artifact'], scripts: [] },
+          { name: 'antigravity-brain-vault', title: 'Antigravity Brain Vault & Handoff Доставка', category: 'antigravity', icon: '💎', priority: 86, description: 'Инспектира, търси, чете и доставя в Telegram генерирани Antigravity brain артефакти (implementation_plan.md, walkthrough.md, скрийншоти) и изготвя готов Markdown handoff доклад.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_artifacts', 'skill_agy_sessions', 'skill_send_artifact'], scripts: [] },
           { name: 'antigravity-customization-smith', title: 'Antigravity Customization Smith (Skills, Rules, AGENTS.md)', category: 'antigravity', icon: '🛠️', priority: 86, description: 'Одитира и създава Antigravity кустомизации — AGENTS.md, SKILL.md умения с YAML frontmatter, .agents/rules правила и MCP конфигурации.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_create', 'skills_list', 'skill_file_read', 'skill_file_write', 'skill_file_search', 'skill_agy_status'], scripts: ['scripts/audit-agy-setup.mjs'] },
           { name: 'mission-orchestrator', title: 'Мулти-Умение Автопилот (Chaining)', category: 'automation', icon: '🔗', priority: 85, description: 'Разбива сложни многостъпкови задачи на фази, комбинира 2-3 умения последователно чрез skill_chain_run и доставя пълен резултат.', builtin: true, enabled: true, runs: 0, tools: ['skills_list', 'skill_chain_run', 'skill_read', 'skill_file_write', 'skill_send_artifact', 'skill_memory_store'], scripts: [] },
           { name: 'web-research', title: 'Уеб Проучване, Търсене и Анализ', category: 'research', icon: '🔎', priority: 82, description: 'Търси в интернет без API ключ, извлича съдържание от сайтове и RSS, сравнява източници и доставя готови доклади в Telegram.', builtin: true, enabled: true, runs: 0, tools: ['skill_web_search', 'skill_web_fetch', 'skill_rss_news', 'skill_file_write', 'skill_send_artifact', 'sandbox_browse', 'sandbox_screenshot'], scripts: [] },
@@ -1823,7 +1904,7 @@
         const valEl = document.getElementById('valSkills');
         if (valEl) valEl.textContent = `${enabledCount}/${all.length}`;
         const sumEl = document.getElementById('skillsSummaryLabel');
-        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 35} tools`;
+        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 39} tools`;
 
         const filterCat = (document.getElementById('skillCategoryFilter')?.value || '').trim().toLowerCase();
         const searchQ = (document.getElementById('skillSearchInput')?.value || '').trim().toLowerCase();
@@ -2145,9 +2226,12 @@
           }
           const instantSkills = new Set([
             'antigravity-autopilot',
+            'antigravity-pipeline-master',
             'antigravity-hub-operator',
+            'antigravity-git-guardian',
             'antigravity-model-strategist',
             'antigravity-session-doctor',
+            'antigravity-brain-vault',
             'system-doctor',
             'memory-notes',
             'reminders-scheduler',
@@ -2447,8 +2531,223 @@
         }, 2000);
       });
 
+      // Antigravity PRO Cockpit controller
+      const agyOut = document.getElementById('agyCockpitOutput');
+      const agyBadge = document.getElementById('agyCockpitBadge');
+      const agyPlaneSel = document.getElementById('agyPlaneSelect');
+      const agyProjSel = document.getElementById('agyProjectSelect');
+      const agyModelSel = document.getElementById('agyModelSelect');
+      const agyEffortSel = document.getElementById('agyEffortSelect');
+
+      async function syncAntigravityCockpit() {
+        if (!agyOut) return;
+        if (isStaticGithubPages()) {
+          if (agyBadge) agyBadge.textContent = 'DEMO · CLI · Carbon High';
+          agyOut.textContent =
+            'Demo Mode (GitHub Pages): Antigravity PRO Cockpit ready.\n' +
+            'Connect your live backend or GitHub Codespace to control CLI + Hub 2.0, approve Proceed dialogs, run multi-phase playbooks, Git Guard, and Brain Vault live.';
+          return;
+        }
+        try {
+          const st = await fetchJson('/api/jarvis/antigravity/status?models=1');
+          const cur = st.status || {};
+          const plane = cur.plane || 'cli';
+          const apprCount = Array.isArray(st.hub?.pendingApprovals) ? st.hub.pendingApprovals.length : 0;
+          if (agyBadge) {
+            agyBadge.textContent =
+              `${plane.toUpperCase()} · ${cur.projectName || 'Default'} · ${st.sessionSizeMb ?? 0}MB` +
+              (apprCount > 0 ? ` · 🔵 ${apprCount} Approval` : '');
+          }
+          if (agyPlaneSel) agyPlaneSel.value = plane;
+          if (agyEffortSel && cur.effort) agyEffortSel.value = cur.effort;
+          if (agyProjSel && Array.isArray(st.projects)) {
+            agyProjSel.innerHTML = '';
+            const defOpt = document.createElement('option');
+            defOpt.value = '';
+            defOpt.textContent = '📂 Project: Default';
+            agyProjSel.appendChild(defOpt);
+            for (const p of st.projects) {
+              const opt = document.createElement('option');
+              opt.value = p.name || p.id;
+              opt.textContent = `📂 ${p.name || p.id}`;
+              if (p.id === cur.projectId || p.name === cur.projectName) opt.selected = true;
+              agyProjSel.appendChild(opt);
+            }
+          }
+          if (agyModelSel && cur.model) {
+            const exists = Array.from(agyModelSel.options).some((o) => o.value === cur.model);
+            if (!exists) {
+              const opt = document.createElement('option');
+              opt.value = cur.model;
+              opt.textContent = `🤖 ${cur.model}`;
+              agyModelSel.appendChild(opt);
+            }
+            agyModelSel.value = cur.model;
+          }
+          agyOut.textContent = JSON.stringify(
+            {
+              installed: st.installed,
+              plane,
+              project: cur.projectName || null,
+              model: cur.model || null,
+              effort: cur.effort || null,
+              sessionSizeMb: st.sessionSizeMb,
+              hubRunning: Boolean(st.hub?.running),
+              pendingApprovals: apprCount
+            },
+            null,
+            2
+          );
+        } catch (err) {
+          agyOut.textContent = `Antigravity status error: ${err.message}`;
+        }
+      }
+
+      document.getElementById('btnSyncAgy')?.addEventListener('click', syncAntigravityCockpit);
+
+      document.getElementById('btnApplyAgyConfig')?.addEventListener('click', async () => {
+        if (!agyOut) return;
+        const plane = agyPlaneSel?.value || 'cli';
+        const project = agyProjSel?.value || '';
+        const model = agyModelSel?.value || '';
+        const effort = agyEffortSel?.value || 'high';
+        if (isStaticGithubPages()) {
+          spawnBeam({ from: 'jarvis', to: 'antigravity', label: `Config ${plane}/${model}`, accent: '#10b981' });
+          agyOut.textContent = `Demo applied: plane=${plane}, project=${project || 'default'}, model=${model}, effort=${effort}`;
+          return;
+        }
+        agyOut.textContent = 'Applying Antigravity configuration...';
+        try {
+          if (project) {
+            await fetchJson('/api/jarvis/antigravity/action', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'project', subAction: 'select', query: project })
+            });
+          }
+          const res = await fetchJson('/api/jarvis/antigravity/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'config', plane, model, effort })
+          });
+          agyOut.textContent = JSON.stringify(res, null, 2);
+          await syncAntigravityCockpit();
+        } catch (err) {
+          agyOut.textContent = `Config error: ${err.message}`;
+        }
+      });
+
+      document.getElementById('tab-antigravity')?.addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('[data-agy-act]');
+        if (!btn || !agyOut) return;
+        const act = btn.dataset.agyAct;
+        if (isStaticGithubPages()) {
+          spawnBeam({ from: 'jarvis', to: 'antigravity', label: `PRO: ${act}`, accent: '#10b981' });
+          agyOut.textContent = `Demo triggered Antigravity PRO action: ${act}`;
+          return;
+        }
+        agyOut.textContent = `Running Antigravity PRO action: ${act}...`;
+        try {
+          let payload = { action: act };
+          if (act === 'prewarm') payload = { action: 'project', subAction: 'prewarm' };
+          else if (act === 'compact') payload = { action: 'sessions', subAction: 'compact' };
+          else if (act === 'sessions') payload = { action: 'sessions', subAction: 'list', limit: 10 };
+          else if (act === 'artifacts') payload = { action: 'artifacts', subAction: 'list', limit: 15 };
+          const res = await fetchJson('/api/jarvis/antigravity/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          agyOut.textContent = JSON.stringify(res, null, 2);
+          if (act === 'approve' || act === 'reject' || act === 'compact') {
+            await syncAntigravityCockpit();
+          }
+        } catch (err) {
+          agyOut.textContent = `Action error (${act}): ${err.message}`;
+        }
+      });
+
+      document.getElementById('btnAgyRoute')?.addEventListener('click', async () => {
+        if (!agyOut) return;
+        const prompt = String(document.getElementById('agyPromptInput')?.value || '').trim();
+        const pb = String(document.getElementById('agyPlaybookSelect')?.value || '').trim();
+        if (!prompt) {
+          agyOut.textContent = 'Enter a task or goal first to preview route / playbook plan.';
+          return;
+        }
+        if (isStaticGithubPages()) {
+          spawnBeam({ from: 'skills', to: 'antigravity', label: pb ? `Plan ${pb}` : 'Auto-Route', accent: '#a855f7' });
+          agyOut.textContent = `Demo Route Preview for "${prompt}" (playbook: ${pb || 'auto-selected'}).`;
+          return;
+        }
+        agyOut.textContent = pb ? `Building ${pb} playbook blueprint...` : 'Running Smart Auto-Router...';
+        try {
+          const payload = pb
+            ? { action: 'playbook', subAction: 'run', playbook: pb, goal: prompt, mode: 'plan_only' }
+            : { action: 'route', prompt, apply: false };
+          const res = await fetchJson('/api/jarvis/antigravity/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          agyOut.textContent = JSON.stringify(res, null, 2);
+        } catch (err) {
+          agyOut.textContent = `Preview error: ${err.message}`;
+        }
+      });
+
+      document.getElementById('agyDispatchForm')?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (!agyOut) return;
+        const prompt = String(document.getElementById('agyPromptInput')?.value || '').trim();
+        const slashSel = String(document.getElementById('agySlashSelect')?.value || '').trim();
+        const pb = String(document.getElementById('agyPlaybookSelect')?.value || '').trim();
+        if (!prompt) {
+          agyOut.textContent = 'Please enter a mission prompt or goal.';
+          return;
+        }
+        if (isStaticGithubPages()) {
+          spawnBeam({ from: 'jarvis', to: 'antigravity', label: pb || slashSel || 'PRO Dispatch', accent: '#10b981' });
+          agyOut.textContent = `Demo Dispatch: ${pb ? `Playbook ${pb}` : slashSel || 'direct'} -> "${prompt}"`;
+          return;
+        }
+        agyOut.textContent = pb ? `Executing multi-phase playbook "${pb}"...` : 'Dispatching PRO mission to Antigravity...';
+        try {
+          const payload = pb
+            ? {
+                action: 'playbook',
+                subAction: 'run',
+                playbook: pb,
+                goal: prompt,
+                project: agyProjSel?.value || '',
+                plane: agyPlaneSel?.value || '',
+                mode: 'execute'
+              }
+            : {
+                action: 'dispatch',
+                prompt,
+                project: agyProjSel?.value || '',
+                plane: slashSel === 'auto' ? '' : agyPlaneSel?.value || '',
+                model: slashSel === 'auto' ? '' : agyModelSel?.value || '',
+                effort: slashSel === 'auto' ? '' : agyEffortSel?.value || '',
+                slash_mode: slashSel === 'auto' ? '' : slashSel,
+                auto: slashSel === 'auto'
+              };
+          const res = await fetchJson('/api/jarvis/antigravity/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          agyOut.textContent = res.response || JSON.stringify(res, null, 2);
+          await syncAntigravityCockpit();
+        } catch (err) {
+          agyOut.textContent = `Dispatch error: ${err.message}`;
+        }
+      });
+
       connectSSE();
       loadStateAndPrograms();
+      syncAntigravityCockpit();
       if (!isStaticGithubPages()) {
         refreshScreen();
       } else {
