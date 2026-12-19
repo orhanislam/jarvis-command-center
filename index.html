@@ -1094,12 +1094,13 @@
         <!-- Tab 2: Modular J.A.R.V.I.S. Skills Engine -->
         <div id="tab-skills" class="tab-pane" role="tabpanel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 39 tools</span>)</p>
+            <p class="section-label">MAX SKILL.md Engine (<span id="skillsSummaryLabel">0 active · 45 tools</span>)</p>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <input id="skillSearchInput" class="input" type="search" placeholder="Search skills..." style="padding:5px 8px;font-size:0.75rem;width:130px;flex:0;" />
               <select id="skillCategoryFilter" class="input" style="padding:5px 8px;font-size:0.75rem;flex:0;">
                 <option value="">All Categories</option>
                 <option value="antigravity">antigravity</option>
+                <option value="ecc">ecc</option>
                 <option value="automation">automation</option>
                 <option value="research">research</option>
                 <option value="coding">coding</option>
@@ -1125,6 +1126,30 @@
             </div>
           </div>
 
+          <div class="shell-box" style="margin:6px 0 8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <p class="section-label" style="margin:0;">🧬 ECC Harness (<span id="eccStatusBadge">affaan-m/ECC · Context: default</span>)</p>
+              <select id="eccContextSelect" class="input" title="ECC Workflow Context" style="padding:4px 8px;font-size:0.74rem;width:auto;flex:0;">
+                <option value="default">🎭 Context: default</option>
+                <option value="dev">⚡ Context: dev</option>
+                <option value="research">🔬 Context: research</option>
+                <option value="review">🔍 Context: review</option>
+              </select>
+            </div>
+            <div class="quick-bar" style="flex-wrap:wrap;margin-bottom:6px;">
+              <button class="btn sm" type="button" data-ecc-act="verify">✅ Verify</button>
+              <button class="btn sm" type="button" data-ecc-act="shield">🛡️ Shield</button>
+              <button class="btn sm" type="button" data-ecc-act="instincts">🧬 Instincts</button>
+              <button class="btn sm" type="button" data-ecc-act="evolve">✨ Evolve</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <input id="eccHubInput" class="input mono" type="text" placeholder="290+ affaan-m/ECC skills: slug or keyword (e.g. python-patterns)" style="flex:1;min-width:160px;padding:5px 8px;font-size:0.75rem;" />
+              <button id="btnEccHubSearch" class="btn sm" type="button">🔎 Hub Search</button>
+              <button id="btnEccHubInstall" class="btn sm primary" type="button">📦 1-Click Install</button>
+            </div>
+            <pre id="eccHarnessOutput" class="shell-output" style="margin-top:6px;max-height:110px;display:none;"></pre>
+          </div>
+
           <div id="skillList" class="program-list"></div>
 
           <form id="addSkillForm" class="add-program-form">
@@ -1133,6 +1158,7 @@
             <select id="skillCatInput" class="input">
               <option value="general">general</option>
               <option value="antigravity">antigravity</option>
+              <option value="ecc">ecc</option>
               <option value="automation">automation</option>
               <option value="research">research</option>
               <option value="coding">coding</option>
@@ -1262,7 +1288,7 @@
         beams: [],
         events: [],
         skills: [],
-        toolsCount: 39,
+        toolsCount: 45,
         selectedBotId: 'jarvis',
         sandbox: null,
         screenMode: 'shot',
@@ -1654,17 +1680,27 @@
       };
 
       const FALLBACK_SKILLS = {
-        total: 33,
-        enabledCount: 33,
-        toolsCount: 39,
+        total: 43,
+        enabledCount: 43,
+        toolsCount: 45,
         skills: [
+          { name: 'antigravity-pipeline-master', title: 'Antigravity Multi-Phase Playbooks & Auto-Router', category: 'antigravity', icon: '🎼', priority: 93, description: 'Проектира и изпълнява многофазни Antigravity PRO playbooks (bugfix-tdd, feature-ship, security-harden, pr-review-fix, overnight-goal, refactor-safe) с автоматично превключване на модели по фаза.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_auto_route', 'skill_agy_playbook', 'skill_run_script', 'skill_agy_status', 'skill_agy_dispatch'], scripts: ['scripts/playbook-builder.mjs'] },
           { name: 'antigravity-autopilot', title: 'Antigravity PRO Автопилот (CLI + 2.0 Hub)', category: 'antigravity', icon: '🚀', priority: 92, description: 'Управлява Google Antigravity като PRO — превключва проекти, избира CLI или 2.0 Hub режим, задава оптимален модел/effort и пуска мисии с верификация.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_status', 'skill_agy_project', 'skill_agy_config', 'skill_agy_dispatch', 'skill_agy_hub_control', 'skill_agy_sessions'], scripts: [] },
-          { name: 'antigravity-pipeline-master', title: 'Antigravity Multi-Phase Playbooks & Auto-Router', category: 'antigravity', icon: '🎼', priority: 91, description: 'Проектира и изпълнява многофазни Antigravity PRO playbooks (bugfix-tdd, feature-ship, security-harden, pr-review-fix, overnight-goal, refactor-safe) с автоматично превключване на модели по фаза.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_auto_route', 'skill_agy_playbook', 'skill_run_script', 'skill_agy_status', 'skill_agy_dispatch'], scripts: ['scripts/playbook-builder.mjs'] },
           { name: 'antigravity-hub-operator', title: 'Antigravity 2.0 Hub Оператор (Жив UI & Одобрения)', category: 'antigravity', icon: '🪟', priority: 90, description: 'Инспектира живия прозорец на Antigravity 2.0 Hub, следи активните табове и одобрява или отказва синия бутон Proceed / Allow once детерминистично.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_hub_control', 'skill_agy_status', 'skill_agy_dispatch', 'sandbox_screenshot'], scripts: [] },
+          { name: 'ecc-continuous-learning', title: 'ECC Continuous Learning v2.1 (Instincts & Evolve)', category: 'ecc', icon: '🧬', priority: 90, description: 'Учи постоянни project-scoped и global инстинкти с увереност (0.3–0.95), промотира ги, чисти остарели и еволюира клъстери в нови SKILL.md умения (по affaan-m/ECC).', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_instincts', 'skill_create', 'skills_list'], scripts: [] },
+          { name: 'ecc-verification-loop', title: 'ECC 6-Phase Verification Loop (Ship Gate)', category: 'ecc', icon: '✅', priority: 90, description: 'Изпълнява 6-фазна ECC верификация преди commit/push — синтаксис, конфигурации/SKILL.md, тестове, redacted security scan (без печат на тайни), Git diff и Ship Verdict.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_verify', 'skill_run_script', 'skill_agy_git_guard', 'sandbox_exec'], scripts: ['scripts/verify-gate.mjs'] },
           { name: 'antigravity-git-guardian', title: 'Antigravity Git Guardian (Pre-Flight & Ship Gate)', category: 'antigravity', icon: '🛡️', priority: 89, description: 'Извършва pre-flight и post-flight Git одит преди commit/push — открива изтекли тайни (.env/ключове), lockfile шум, рискови промени в diff и изчислява Ship-Readiness Score (0-100).', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_git_guard', 'skill_run_script', 'skill_agy_status', 'skill_github_inspect'], scripts: ['scripts/diff-risk-scan.mjs'] },
+          { name: 'ecc-security-shield', title: 'ECC AgentShield & OWASP Security Audit', category: 'ecc', icon: '🛡️', priority: 89, description: 'Сканира агентската конфигурация (AGENTS.md, SKILL.md, MCP, hooks, workspace) за prompt injection, опасни shell команди и изтекли тайни с оценка A–F и Context Budget одит (affaan-m/ECC).', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_shield', 'skill_run_script', 'skill_agy_git_guard', 'skill_file_read'], scripts: ['scripts/agent-shield.mjs'] },
+          { name: 'ecc-tdd-workflow', title: 'ECC Strict TDD Workflow (RED → GREEN → REFACTOR)', category: 'ecc', icon: '🧪', priority: 89, description: 'Прилага стриктна разработка чрез тестове по affaan-m/ECC: първо провалящ се тест (RED), минимален код за зелено (GREEN), чист рефакторинг (REFACTOR) и финална верификация.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_verify', 'skill_file_write', 'skill_file_edit', 'sandbox_exec'], scripts: [] },
           { name: 'antigravity-mission-planner', title: 'Antigravity Mission Planner (/plan, /goal, /teamwork)', category: 'antigravity', icon: '🗺️', priority: 88, description: 'Проектира PRO мисии за Antigravity с prompt-architect скрипта — избира оптимален slash режим (/plan, /goal, /teamwork, /grill-me), модел и стартира задачата.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_agy_project', 'skill_agy_config', 'skill_agy_dispatch', 'skill_agy_status'], scripts: ['scripts/prompt-architect.mjs'] },
           { name: 'antigravity-model-strategist', title: 'Antigravity Модели, Effort и Квота Оптимизатор', category: 'antigravity', icon: '🧠', priority: 88, description: 'Избира оптималния Antigravity модел (Neon, Carbon, Hydrogen, Orchestrator, Claude Opus/Sonnet) и effort ниво според задачата и наличната квота.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_status', 'skill_agy_config'], scripts: [] },
+          { name: 'ecc-eval-harness', title: 'ECC Eval Harness (pass@k & pass^k)', category: 'ecc', icon: '📈', priority: 88, description: 'Eval-Driven Development (EDD) по affaan-m/ECC: дефинира критерии за способности и регресии, записва опити и изчислява точни комбинаторни метрики pass@1, pass@k и pass^k.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_eval', 'skill_ecc_verify'], scripts: [] },
+          { name: 'ecc-hub-installer', title: 'ECC Hub Installer (290+ affaan-m/ECC Skills)', category: 'ecc', icon: '📦', priority: 88, description: 'Търси, инспектира и инсталира с 1 клик произволно от 290+ MIT умения от официалното GitHub репо affaan-m/ECC директно в J.A.R.V.I.S. с автоматична AgentShield проверка за сигурност.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_hub', 'skills_list'], scripts: [] },
+          { name: 'ecc-search-first', title: 'ECC Search-First (Research Before Coding)', category: 'ecc', icon: '🔭', priority: 88, description: 'Протокол „Първо търси, после пиши“ по affaan-m/ECC: проверява съществуващи умения, ECC Hub, GitHub и библиотеки преди писане на нов код (Adopt → Extend → Build).', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_hub', 'skill_web_search', 'skill_github_inspect', 'skills_list'], scripts: [] },
           { name: 'antigravity-session-doctor', title: 'Antigravity Session Doctor & Brain Артефакти', category: 'antigravity', icon: '🩺', priority: 87, description: 'Управлява Antigravity сесии, чете conversation transcripts и brain артефакти, компактира раздути сесии, чисти контекста и спасява забили задачи.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_sessions', 'skill_agy_status', 'skill_agy_hub_control', 'skill_agy_project', 'skill_send_artifact'], scripts: [] },
+          { name: 'ecc-council-review', title: 'ECC Dual-Model Council & Santa Loop', category: 'ecc', icon: '⚖️', priority: 87, description: 'Оркестрира кръстосано ревю между различни модели (Neon + Carbon + Hydrogen) и итеративен Santa Loop до 100% чиста верификация без критични забележки (по affaan-m/ECC).', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_playbook', 'skill_agy_dispatch', 'skill_ecc_verify'], scripts: [] },
+          { name: 'ecc-strategic-compact', title: 'ECC Strategic Compact & Context Budget', category: 'ecc', icon: '🗜️', priority: 87, description: 'Управлява токен-бюджета на системния промпт, MCP инструментите и уменията (по affaan-m/ECC), като посочва точния момент за компактиране на сесията на логически граници.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_shield', 'skill_agy_sessions'], scripts: [] },
+          { name: 'ecc-workflow-contexts', title: 'ECC Dynamic Workflow Contexts (Dev / Research / Review)', category: 'ecc', icon: '🎭', priority: 87, description: 'Превключва динамично системния режим на J.A.R.V.I.S. между default, dev (код първо), research (четене без редакции) и review (критичен одит по тежест) по affaan-m/ECC.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_context'], scripts: [] },
           { name: 'antigravity-brain-vault', title: 'Antigravity Brain Vault & Handoff Доставка', category: 'antigravity', icon: '💎', priority: 86, description: 'Инспектира, търси, чете и доставя в Telegram генерирани Antigravity brain артефакти (implementation_plan.md, walkthrough.md, скрийншоти) и изготвя готов Markdown handoff доклад.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_artifacts', 'skill_agy_sessions', 'skill_send_artifact'], scripts: [] },
           { name: 'antigravity-customization-smith', title: 'Antigravity Customization Smith (Skills, Rules, AGENTS.md)', category: 'antigravity', icon: '🛠️', priority: 86, description: 'Одитира и създава Antigravity кустомизации — AGENTS.md, SKILL.md умения с YAML frontmatter, .agents/rules правила и MCP конфигурации.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_create', 'skills_list', 'skill_file_read', 'skill_file_write', 'skill_file_search', 'skill_agy_status'], scripts: ['scripts/audit-agy-setup.mjs'] },
           { name: 'mission-orchestrator', title: 'Мулти-Умение Автопилот (Chaining)', category: 'automation', icon: '🔗', priority: 85, description: 'Разбива сложни многостъпкови задачи на фази, комбинира 2-3 умения последователно чрез skill_chain_run и доставя пълен резултат.', builtin: true, enabled: true, runs: 0, tools: ['skills_list', 'skill_chain_run', 'skill_read', 'skill_file_write', 'skill_send_artifact', 'skill_memory_store'], scripts: [] },
@@ -1904,7 +1940,7 @@
         const valEl = document.getElementById('valSkills');
         if (valEl) valEl.textContent = `${enabledCount}/${all.length}`;
         const sumEl = document.getElementById('skillsSummaryLabel');
-        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 39} tools`;
+        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 45} tools`;
 
         const filterCat = (document.getElementById('skillCategoryFilter')?.value || '').trim().toLowerCase();
         const searchQ = (document.getElementById('skillSearchInput')?.value || '').trim().toLowerCase();
@@ -2232,6 +2268,13 @@
             'antigravity-model-strategist',
             'antigravity-session-doctor',
             'antigravity-brain-vault',
+            'ecc-continuous-learning',
+            'ecc-verification-loop',
+            'ecc-security-shield',
+            'ecc-eval-harness',
+            'ecc-strategic-compact',
+            'ecc-workflow-contexts',
+            'ecc-hub-installer',
             'system-doctor',
             'memory-notes',
             'reminders-scheduler',
@@ -2745,9 +2788,131 @@
         }
       });
 
+      const eccBadgeEl = document.getElementById('eccStatusBadge');
+      const eccCtxSel = document.getElementById('eccContextSelect');
+      const eccHubInput = document.getElementById('eccHubInput');
+      const eccOutEl = document.getElementById('eccHarnessOutput');
+
+      function showEccOutput(text) {
+        if (!eccOutEl) return;
+        eccOutEl.style.display = 'block';
+        eccOutEl.textContent = text;
+      }
+
+      async function syncEccHarness() {
+        if (isStaticGithubPages()) return;
+        try {
+          const st = await fetchJson('/api/jarvis/ecc/status');
+          const mode = st?.context?.mode || 'default';
+          const grade = st?.shield?.grade || 'A';
+          const instTotal = st?.instincts?.total ?? 0;
+          if (eccCtxSel) eccCtxSel.value = mode;
+          if (eccBadgeEl) {
+            eccBadgeEl.textContent = `affaan-m/ECC · Context: ${mode} · Shield ${grade} · ${instTotal} instincts`;
+          }
+        } catch {}
+      }
+
+      eccCtxSel?.addEventListener('change', async () => {
+        const mode = eccCtxSel.value;
+        if (isStaticGithubPages()) {
+          spawnBeam({ from: 'jarvis', to: 'skills', label: `ECC Context: ${mode}`, accent: '#a855f7' });
+          if (eccBadgeEl) eccBadgeEl.textContent = `affaan-m/ECC · Context: ${mode} (Demo)`;
+          showEccOutput(`Demo: Switched ECC Workflow Context to "${mode}".`);
+          return;
+        }
+        try {
+          const res = await fetchJson('/api/jarvis/ecc/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'context', subAction: 'set', mode })
+          });
+          showEccOutput(JSON.stringify(res, null, 2));
+          await syncEccHarness();
+        } catch (err) {
+          showEccOutput(`ECC context error: ${err.message}`);
+        }
+      });
+
+      document.getElementById('tab-skills')?.addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('[data-ecc-act]');
+        if (!btn) return;
+        const act = btn.dataset.eccAct;
+        if (isStaticGithubPages()) {
+          spawnBeam({ from: 'jarvis', to: 'skills', label: `ECC: ${act}`, accent: '#a855f7' });
+          showEccOutput(`Demo triggered ECC Harness action: ${act}. Launch Virtual Laptop backend for live execution.`);
+          return;
+        }
+        showEccOutput(`Running ECC action: ${act}...`);
+        try {
+          let payload = { action: act };
+          if (act === 'instincts') payload = { action: 'instincts', subAction: 'status' };
+          else if (act === 'evolve') payload = { action: 'instincts', subAction: 'evolve', create_skill: true };
+          else if (act === 'verify') payload = { action: 'verify', run_tests: false };
+          else if (act === 'shield') payload = { action: 'shield', include_budget: true };
+          const res = await fetchJson('/api/jarvis/ecc/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          showEccOutput(JSON.stringify(res, null, 2));
+          await syncEccHarness();
+          if (act === 'evolve') await loadStateAndPrograms();
+        } catch (err) {
+          showEccOutput(`ECC error (${act}): ${err.message}`);
+        }
+      });
+
+      document.getElementById('btnEccHubSearch')?.addEventListener('click', async () => {
+        const query = String(eccHubInput?.value || '').trim();
+        if (isStaticGithubPages()) {
+          spawnBeam({ from: 'skills', to: 'browser', label: `ECC Hub: ${query || 'catalog'}`, accent: '#00f0ff' });
+          showEccOutput(`Demo ECC Hub Search (290+ MIT skills from affaan-m/ECC) for "${query || '*'}".`);
+          return;
+        }
+        showEccOutput(`Searching affaan-m/ECC Hub for "${query || '*'}"...`);
+        try {
+          const res = await fetchJson('/api/jarvis/ecc/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'hub', subAction: 'search', query, limit: 15 })
+          });
+          showEccOutput(JSON.stringify(res, null, 2));
+        } catch (err) {
+          showEccOutput(`ECC Hub search error: ${err.message}`);
+        }
+      });
+
+      document.getElementById('btnEccHubInstall')?.addEventListener('click', async () => {
+        const slug = String(eccHubInput?.value || '').trim();
+        if (!slug) {
+          showEccOutput('Enter an ECC skill slug (e.g. python-patterns, docker-patterns, tdd-workflow).');
+          return;
+        }
+        if (isStaticGithubPages()) {
+          spawnBeam({ from: 'browser', to: 'skills', label: `Install ecc-${slug}`, accent: '#10b981' });
+          showEccOutput(`Demo: 1-Click Install "${slug}" from affaan-m/ECC (MIT) with AgentShield check.`);
+          return;
+        }
+        showEccOutput(`Installing "${slug}" from affaan-m/ECC (with AgentShield check)...`);
+        try {
+          const res = await fetchJson('/api/jarvis/ecc/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'hub', subAction: 'install', skill_slug: slug, overwrite: true })
+          });
+          showEccOutput(JSON.stringify(res, null, 2));
+          await loadStateAndPrograms();
+          await syncEccHarness();
+        } catch (err) {
+          showEccOutput(`ECC Hub install error: ${err.message}`);
+        }
+      });
+
       connectSSE();
       loadStateAndPrograms();
       syncAntigravityCockpit();
+      syncEccHarness();
       if (!isStaticGithubPages()) {
         refreshScreen();
       } else {
