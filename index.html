@@ -1024,6 +1024,7 @@
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
             <select id="agyPlaneSelect" class="input" title="Control Plane">
               <option value="cli">⚡ Plane: CLI (Warm)</option>
+              <option value="cloud">☁️ Plane: Cloud (Remote Agents)</option>
               <option value="hub">🪟 Plane: Hub 2.0 UI</option>
             </select>
             <select id="agyProjectSelect" class="input" title="Active Project">
@@ -1050,6 +1051,8 @@
           </div>
 
           <div class="quick-bar" style="flex-wrap:wrap;">
+            <button class="btn sm" type="button" data-agy-act="login">🔐 Cloud Login</button>
+            <button class="btn sm" type="button" data-agy-act="cloud">☁️ Cloud Mode</button>
             <button class="btn sm" type="button" data-agy-act="approve">✅ Approve</button>
             <button class="btn sm" type="button" data-agy-act="reject">❌ Reject</button>
             <button class="btn sm" type="button" data-agy-act="cancel">⏹ Cancel</button>
@@ -1058,6 +1061,12 @@
             <button class="btn sm" type="button" data-agy-act="git_guard">🛡️ Git Guard</button>
             <button class="btn sm" type="button" data-agy-act="artifacts">💎 Vault</button>
             <button class="btn sm" type="button" data-agy-act="sessions">🩺 Sessions</button>
+          </div>
+
+          <div id="agyCloudAuthRow" style="display:none;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;border:1px solid rgba(56,189,248,.35);border-radius:10px;background:rgba(14,165,233,.08);">
+            <a id="agyOAuthLink" class="btn sm primary" href="#" target="_blank" rel="noopener noreferrer">🌐 Open Google OAuth</a>
+            <input id="agyOAuthCodeInput" class="input" type="text" placeholder="Paste Google OAuth authorization code..." style="flex:1;min-width:180px;" />
+            <button id="btnAgySubmitCode" class="btn sm primary" type="button">🔑 Connect Cloud</button>
           </div>
 
           <form id="agyDispatchForm" class="add-program-form" style="margin-top:4px;">
@@ -2581,14 +2590,17 @@
       const agyProjSel = document.getElementById('agyProjectSelect');
       const agyModelSel = document.getElementById('agyModelSelect');
       const agyEffortSel = document.getElementById('agyEffortSelect');
+      const agyCloudAuthRow = document.getElementById('agyCloudAuthRow');
+      const agyOAuthLink = document.getElementById('agyOAuthLink');
+      const agyOAuthCodeInput = document.getElementById('agyOAuthCodeInput');
 
       async function syncAntigravityCockpit() {
         if (!agyOut) return;
         if (isStaticGithubPages()) {
-          if (agyBadge) agyBadge.textContent = 'DEMO · CLI · Carbon High';
+          if (agyBadge) agyBadge.textContent = 'DEMO · CLI / CLOUD · Carbon High';
           agyOut.textContent =
             'Demo Mode (GitHub Pages): Antigravity PRO Cockpit ready.\n' +
-            'Connect your live backend or GitHub Codespace to control CLI + Hub 2.0, approve Proceed dialogs, run multi-phase playbooks, Git Guard, and Brain Vault live.';
+            'Connect your live backend or GitHub Codespace to control CLI + Antigravity Cloud (--remote-agent) + Hub 2.0, sign in via Google OAuth, approve Proceed dialogs, run multi-phase playbooks, Git Guard, and Brain Vault live.';
           return;
         }
         try {
@@ -2596,9 +2608,10 @@
           const cur = st.status || {};
           const plane = cur.plane || 'cli';
           const apprCount = Array.isArray(st.hub?.pendingApprovals) ? st.hub.pendingApprovals.length : 0;
+          const loggedIn = Boolean(st.loginStatus?.loggedIn);
           if (agyBadge) {
             agyBadge.textContent =
-              `${plane.toUpperCase()} · ${cur.projectName || 'Default'} · ${st.sessionSizeMb ?? 0}MB` +
+              `${plane.toUpperCase()} · ${cur.projectName || 'Default'} · ${loggedIn ? 'Cloud OK' : 'Not Signed In'} · ${st.sessionSizeMb ?? 0}MB` +
               (apprCount > 0 ? ` · 🔵 ${apprCount} Approval` : '');
           }
           if (agyPlaneSel) agyPlaneSel.value = plane;
@@ -2630,7 +2643,9 @@
           agyOut.textContent = JSON.stringify(
             {
               installed: st.installed,
+              loggedIn,
               plane,
+              cloudProject: cur.cloudProject || null,
               project: cur.projectName || null,
               model: cur.model || null,
               effort: cur.effort || null,
@@ -2648,6 +2663,31 @@
 
       document.getElementById('btnSyncAgy')?.addEventListener('click', syncAntigravityCockpit);
 
+      document.getElementById('btnAgySubmitCode')?.addEventListener('click', async () => {
+        if (!agyOut) return;
+        const code = String(agyOAuthCodeInput?.value || '').trim();
+        if (!code) {
+          agyOut.textContent = 'Paste the Google OAuth authorization code first.';
+          return;
+        }
+        agyOut.textContent = 'Verifying Google OAuth code and activating Antigravity Cloud...';
+        try {
+          const res = await fetchJson('/api/jarvis/antigravity/action', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'auth', auth_action: 'login_code', auth_code: code })
+          });
+          agyOut.textContent = JSON.stringify(res, null, 2);
+          if (res?.ok && agyCloudAuthRow) {
+            agyCloudAuthRow.style.display = 'none';
+            if (agyOAuthCodeInput) agyOAuthCodeInput.value = '';
+          }
+          await syncAntigravityCockpit();
+        } catch (err) {
+          agyOut.textContent = `Cloud OAuth verify error: ${err.message}`;
+        }
+      });
+
       document.getElementById('btnApplyAgyConfig')?.addEventListener('click', async () => {
         if (!agyOut) return;
         const plane = agyPlaneSel?.value || 'cli';
@@ -2661,7 +2701,7 @@
         }
         agyOut.textContent = 'Applying Antigravity configuration...';
         try {
-          if (project) {
+          if (project && plane !== 'cloud') {
             await fetchJson('/api/jarvis/antigravity/action', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -2696,13 +2736,19 @@
           else if (act === 'compact') payload = { action: 'sessions', subAction: 'compact' };
           else if (act === 'sessions') payload = { action: 'sessions', subAction: 'list', limit: 10 };
           else if (act === 'artifacts') payload = { action: 'artifacts', subAction: 'list', limit: 15 };
+          else if (act === 'login') payload = { action: 'login', subAction: 'login_start', plane: 'cloud' };
+          else if (act === 'cloud') payload = { action: 'cloud', plane: 'cloud' };
           const res = await fetchJson('/api/jarvis/antigravity/action', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
+          if (act === 'login' && res?.authUrl && agyCloudAuthRow && agyOAuthLink) {
+            agyOAuthLink.href = res.authUrl;
+            agyCloudAuthRow.style.display = 'flex';
+          }
           agyOut.textContent = JSON.stringify(res, null, 2);
-          if (act === 'approve' || act === 'reject' || act === 'compact') {
+          if (act === 'approve' || act === 'reject' || act === 'compact' || act === 'cloud' || (act === 'login' && res?.alreadyLoggedIn)) {
             await syncAntigravityCockpit();
           }
         } catch (err) {
