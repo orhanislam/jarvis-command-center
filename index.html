@@ -1152,7 +1152,7 @@
               <button class="btn sm" type="button" data-ecc-act="evolve">✨ Evolve</button>
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <input id="eccHubInput" class="input mono" type="text" placeholder="290+ affaan-m/ECC skills: slug or keyword (e.g. python-patterns)" style="flex:1;min-width:160px;padding:5px 8px;font-size:0.75rem;" />
+              <input id="eccHubInput" class="input mono" type="text" placeholder="329 affaan-m/ECC skills built-in · search or install new slug (e.g. docker-patterns)" style="flex:1;min-width:160px;padding:5px 8px;font-size:0.75rem;" />
               <button id="btnEccHubSearch" class="btn sm" type="button">🔎 Hub Search</button>
               <button id="btnEccHubInstall" class="btn sm primary" type="button">📦 1-Click Install</button>
             </div>
@@ -1689,8 +1689,10 @@
       };
 
       const FALLBACK_SKILLS = {
-        total: 43,
-        enabledCount: 43,
+        total: 372,
+        enabledCount: 372,
+        coreCount: 43,
+        eccPackCount: 329,
         toolsCount: 45,
         skills: [
           { name: 'antigravity-pipeline-master', title: 'Antigravity Multi-Phase Playbooks & Auto-Router', category: 'antigravity', icon: '🎼', priority: 93, description: 'Проектира и изпълнява многофазни Antigravity PRO playbooks (bugfix-tdd, feature-ship, security-harden, pr-review-fix, overnight-goal, refactor-safe) с автоматично превключване на модели по фаза.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_auto_route', 'skill_agy_playbook', 'skill_run_script', 'skill_agy_status', 'skill_agy_dispatch'], scripts: ['scripts/playbook-builder.mjs'] },
@@ -1704,7 +1706,7 @@
           { name: 'antigravity-mission-planner', title: 'Antigravity Mission Planner (/plan, /goal, /teamwork)', category: 'antigravity', icon: '🗺️', priority: 88, description: 'Проектира PRO мисии за Antigravity с prompt-architect скрипта — избира оптимален slash режим (/plan, /goal, /teamwork, /grill-me), модел и стартира задачата.', builtin: true, enabled: true, runs: 0, tools: ['skill_run_script', 'skill_agy_project', 'skill_agy_config', 'skill_agy_dispatch', 'skill_agy_status'], scripts: ['scripts/prompt-architect.mjs'] },
           { name: 'antigravity-model-strategist', title: 'Antigravity Модели, Effort и Квота Оптимизатор', category: 'antigravity', icon: '🧠', priority: 88, description: 'Избира оптималния Antigravity модел (Neon, Carbon, Hydrogen, Orchestrator, Claude Opus/Sonnet) и effort ниво според задачата и наличната квота.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_status', 'skill_agy_config'], scripts: [] },
           { name: 'ecc-eval-harness', title: 'ECC Eval Harness (pass@k & pass^k)', category: 'ecc', icon: '📈', priority: 88, description: 'Eval-Driven Development (EDD) по affaan-m/ECC: дефинира критерии за способности и регресии, записва опити и изчислява точни комбинаторни метрики pass@1, pass@k и pass^k.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_eval', 'skill_ecc_verify'], scripts: [] },
-          { name: 'ecc-hub-installer', title: 'ECC Hub Installer (290+ affaan-m/ECC Skills)', category: 'ecc', icon: '📦', priority: 88, description: 'Търси, инспектира и инсталира с 1 клик произволно от 290+ MIT умения от официалното GitHub репо affaan-m/ECC директно в J.A.R.V.I.S. с автоматична AgentShield проверка за сигурност.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_hub', 'skills_list'], scripts: [] },
+          { name: 'ecc-hub-installer', title: 'ECC Full Pack & Hub (All 329 MIT affaan-m/ECC Skills)', category: 'ecc', icon: '📦', priority: 88, description: 'Всички 329 официални MIT умения от affaan-m/ECC са вградени офлайн в skills/ecc-pack/ + 1-клик търсене, инспекция и инсталация на нови upstream умения с AgentShield защита.', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_hub', 'skills_list'], scripts: [] },
           { name: 'ecc-search-first', title: 'ECC Search-First (Research Before Coding)', category: 'ecc', icon: '🔭', priority: 88, description: 'Протокол „Първо търси, после пиши“ по affaan-m/ECC: проверява съществуващи умения, ECC Hub, GitHub и библиотеки преди писане на нов код (Adopt → Extend → Build).', builtin: true, enabled: true, runs: 0, tools: ['skill_ecc_hub', 'skill_web_search', 'skill_github_inspect', 'skills_list'], scripts: [] },
           { name: 'antigravity-session-doctor', title: 'Antigravity Session Doctor & Brain Артефакти', category: 'antigravity', icon: '🩺', priority: 87, description: 'Управлява Antigravity сесии, чете conversation transcripts и brain артефакти, компактира раздути сесии, чисти контекста и спасява забили задачи.', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_sessions', 'skill_agy_status', 'skill_agy_hub_control', 'skill_agy_project', 'skill_send_artifact'], scripts: [] },
           { name: 'ecc-council-review', title: 'ECC Dual-Model Council & Santa Loop', category: 'ecc', icon: '⚖️', priority: 87, description: 'Оркестрира кръстосано ревю между различни модели (Neon + Carbon + Hydrogen) и итеративен Santa Loop до 100% чиста верификация без критични забележки (по affaan-m/ECC).', builtin: true, enabled: true, runs: 0, tools: ['skill_agy_playbook', 'skill_agy_dispatch', 'skill_ecc_verify'], scripts: [] },
@@ -1942,14 +1944,17 @@
         const listEl = document.getElementById('skillList');
         const all = skillsPayload?.skills || [];
         state.skills = all;
+        if (typeof skillsPayload?.total === 'number') state.skillsTotal = skillsPayload.total;
+        if (typeof skillsPayload?.enabledCount === 'number') state.skillsEnabledCount = skillsPayload.enabledCount;
         if (typeof skillsPayload?.toolsCount === 'number') {
           state.toolsCount = skillsPayload.toolsCount;
         }
+        const totalCount = skillsPayload?.total ?? state.skillsTotal ?? all.length;
         const enabledCount = skillsPayload?.enabledCount ?? all.filter((s) => s.enabled).length;
         const valEl = document.getElementById('valSkills');
-        if (valEl) valEl.textContent = `${enabledCount}/${all.length}`;
+        if (valEl) valEl.textContent = `${enabledCount}/${totalCount}`;
         const sumEl = document.getElementById('skillsSummaryLabel');
-        if (sumEl) sumEl.textContent = `${enabledCount}/${all.length} active · ${state.toolsCount || 45} tools`;
+        if (sumEl) sumEl.textContent = `${enabledCount}/${totalCount} active · ${state.toolsCount || 45} tools`;
 
         const filterCat = (document.getElementById('skillCategoryFilter')?.value || '').trim().toLowerCase();
         const searchQ = (document.getElementById('skillSearchInput')?.value || '').trim().toLowerCase();
@@ -1965,7 +1970,11 @@
           return;
         }
 
-        listEl.innerHTML = visible
+        const cap = state.showAllSkills ? visible.length : 60;
+        const displayed = visible.slice(0, cap);
+        const hiddenCount = Math.max(0, visible.length - displayed.length);
+
+        const cardsHtml = displayed
           .map((s) => {
             const statusTag = s.enabled
               ? `<span class="type-tag skill">${escapeHtml(s.category)}</span>`
@@ -1973,7 +1982,12 @@
             const scriptTag = s.scripts?.length
               ? `<span class="type-tag web" title="${escapeHtml(s.scripts.join(', '))}">📜 ${s.scripts.length}</span>`
               : '';
-            const srcTag = s.builtin ? '' : '<span class="type-tag agy">custom</span>';
+            const srcTag =
+              s.source === 'ecc-pack'
+                ? '<span class="type-tag">ECC</span>'
+                : s.builtin
+                  ? ''
+                  : '<span class="type-tag agy">custom</span>';
             const delBtn = s.builtin
               ? ''
               : `<button class="btn sm" type="button" data-skill-delete="${escapeHtml(s.name)}">Del</button>`;
@@ -2004,6 +2018,16 @@
               </div>`;
           })
           .join('');
+
+        const moreHtml =
+          hiddenCount > 0
+            ? `<div class="feed-row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                 <span style="color:var(--text-soft);">Showing ${displayed.length} of ${visible.length} skills (use Search or Category filter to browse all ${totalCount} built-in skills)</span>
+                 <button class="btn sm primary" type="button" data-skill-show-all="1">Show All ${visible.length}</button>
+               </div>`
+            : '';
+
+        listEl.innerHTML = cardsHtml + moreHtml;
       }
 
       function renderPrograms(programsPayload) {
@@ -2244,16 +2268,28 @@
       function rerenderSkillsFromState() {
         renderSkills({
           skills: state.skills,
-          total: state.skills.length,
-          enabledCount: state.skills.filter((s) => s.enabled).length,
+          total: state.skillsTotal ?? state.skills.length,
+          enabledCount: state.skillsEnabledCount ?? state.skills.filter((s) => s.enabled).length,
           toolsCount: state.toolsCount
         });
       }
       document.getElementById('btnRefreshSkills')?.addEventListener('click', loadStateAndPrograms);
-      document.getElementById('skillCategoryFilter')?.addEventListener('change', rerenderSkillsFromState);
-      document.getElementById('skillSearchInput')?.addEventListener('input', rerenderSkillsFromState);
+      document.getElementById('skillCategoryFilter')?.addEventListener('change', () => {
+        state.showAllSkills = false;
+        rerenderSkillsFromState();
+      });
+      document.getElementById('skillSearchInput')?.addEventListener('input', () => {
+        state.showAllSkills = false;
+        rerenderSkillsFromState();
+      });
 
       document.getElementById('skillList')?.addEventListener('click', async (ev) => {
+        const showAllBtn = ev.target.closest('[data-skill-show-all]');
+        if (showAllBtn) {
+          state.showAllSkills = true;
+          rerenderSkillsFromState();
+          return;
+        }
         const runBtn = ev.target.closest('[data-skill-run]');
         const inspectBtn = ev.target.closest('[data-skill-inspect]');
         const exportBtn = ev.target.closest('[data-skill-export]');
@@ -2913,7 +2949,7 @@
         const query = String(eccHubInput?.value || '').trim();
         if (isStaticGithubPages()) {
           spawnBeam({ from: 'skills', to: 'browser', label: `ECC Hub: ${query || 'catalog'}`, accent: '#00f0ff' });
-          showEccOutput(`Demo ECC Hub Search (290+ MIT skills from affaan-m/ECC) for "${query || '*'}".`);
+          showEccOutput(`Demo ECC Pack Search (all 329 MIT skills from affaan-m/ECC built-in offline) for "${query || '*'}".`);
           return;
         }
         showEccOutput(`Searching affaan-m/ECC Hub for "${query || '*'}"...`);
